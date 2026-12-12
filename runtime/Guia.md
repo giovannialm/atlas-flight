@@ -1,10 +1,16 @@
-# Atlas Flight 1.2 para Windows x64
+# Atlas Flight 1.3 para Windows x64
 
 Aplicativo independente para simulação e estudo. Não use para navegação real. Esta versão não valida obstáculos, combustível, mínimos, altitudes, autorizações, restrições ou vigência das cartas.
 
 ## Instalação
 
-Execute Atlas-Flight-Setup-1.2.0-x64.exe. O instalador é local e não tem certificado de assinatura digital. A instalação padrão usa a pasta Programs do perfil do usuário, com atalhos no menu Iniciar e na área de trabalho. Não exige Node, Python ou conta Atlas. Para remover, use Aplicativos instalados no Windows. A desinstalação mantém os dados do perfil.
+Execute Atlas-Flight-Setup-1.3.0-x64.exe. O instalador é local e não tem certificado de assinatura digital. A instalação padrão usa a pasta Programs do perfil do usuário, com atalhos no menu Iniciar e na área de trabalho. Não exige Node, Python ou conta Atlas. Para remover, use Aplicativos instalados no Windows. A desinstalação mantém os dados do perfil.
+
+## Mapas e movimento
+
+Em Voo, clique no estilo atual ao lado de Camadas. Carta clara, Carta noturna, Relevo e Só rota funcionam offline. Só rota oculta as referências IFR sem apagar a seleção. As outras bases permitem combinar as camadas de alta e baixa com o estilo escolhido. A roda aproxima o ponto sob o cursor. Marque Reduzir movimento no seletor para transições imediatas.
+
+Relevo usa [Natural Earth](https://www.naturalearthdata.com/) em escala regional. Satélite usa o mosaico histórico Blue Marble da [NASA GIBS](https://worldview.earthdata.nasa.gov/). Ambos perdem detalhe em grandes ampliações. Ruas usa [© colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright). Ruas e Satélite consultam os servidores externos para a área visível.
 
 ## Primeiro voo
 

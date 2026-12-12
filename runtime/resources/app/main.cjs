@@ -49,6 +49,6 @@ ipcMain.on('save',(e,k,v)=>{if(typeof v==='string'&&v.length<40000000)local.prep
 ipcMain.handle('chart',(_,k,g,n)=>require('./charts.cjs')(k,g,n));ipcMain.handle('online',(_,k,id)=>online(k,id));ipcMain.on('sim',(_,mode)=>sim(mode));
 session.defaultSession.setPermissionRequestHandler((wc,p,cb)=>cb(false));
 win=new BrowserWindow({width:1450,height:900,minWidth:990,minHeight:680,show:false,backgroundColor:'#111828',icon:path.join(__dirname,'atlas.ico'),autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});
-win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\/(aisweb\.decea\.mil\.br|www\.naturalearthdata\.com|ourairports\.com|leafletjs\.com|github\.com|www\.rainviewer\.com|aviationweather\.gov|open-meteo\.com|www\.simbrief\.com)\//.test(url))shell.openExternal(url);return {action:'deny'}});
+win.webContents.setUserAgent(win.webContents.getUserAgent()+' AtlasFlight/1.3.0 (Windows desktop flight simulator)');win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\/(aisweb\.decea\.mil\.br|www\.naturalearthdata\.com|ourairports\.com|leafletjs\.com|github\.com|www\.rainviewer\.com|aviationweather\.gov|open-meteo\.com|earthdata\.nasa\.gov|www\.openstreetmap\.org|www\.simbrief\.com)\//.test(url))shell.openExternal(url);return {action:'deny'}});
 win.webContents.on('will-navigate',e=>e.preventDefault());win.once('ready-to-show',()=>win.show());win.loadFile('index.html')
 });app.on('window-all-closed',()=>{disconnect();app.quit()})
