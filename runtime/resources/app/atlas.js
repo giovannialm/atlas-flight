@@ -6,13 +6,13 @@ document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.i
 const prefs=k=>JSON.parse(desktop.read('prefs',k)||'null'),save=(k,v)=>desktop.save(k,JSON.stringify(v)),radio=desktop.read('radio');
 function loadPoints(arr){if(!Array.isArray(arr))return;for(let [k,x,y] of arr)if(/^[A-Z0-9_]{1,14}$/.test(k)&&!Object.hasOwn(A,k)&&Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=90&&Math.abs(y)<=180)A[k]=[x,y,'Fixo',k,'','','','f']}
 
-let routeCharts=prefs('routeCharts')||{};let plan=['SBGR','SBRJ'],speed=320,selected='SBGR',tab='flight',files=[],filter='',layers=[true,true,true,true,false],timer,segments=[],total=0;
-const valid=p=>Array.isArray(p)&&p.length<=400&&p.every(k=>typeof k==='string'&&Object.hasOwn(A,k)),data=()=>JSON.stringify({route:plan,speed,procedures:Object.fromEntries(Object.entries(routeCharts).filter(([k])=>k===plan[0]+'SID'||k===plan.at(-1)+'STAR'||k===plan.at(-1)+'IAC')),points:plan.filter(k=>A[k][7]==='f').map(k=>[k,...loc(k)])});
-function read(d){if(d.points)loadPoints(d.points);if(!valid(d.route)||!Number.isInteger(d.speed)||d.speed<1||d.speed>999)throw Error();if(d.procedures&&typeof d.procedures==='object')routeCharts=Object.fromEntries(Object.entries(d.procedures).filter(([k,v])=>/^[A-Z0-9]{4}(SID|IAC|STAR)$/.test(k)&&typeof v==='string'&&v.length<200));plan=d.route;speed=d.speed;selected=plan[0]||'SBGR'}
+let flightNodes=[],rways=['',''],branches={},light=prefs('day')!==false;Object.assign(D.charts,prefs('catalog12')||{});let routeCharts=prefs('routeCharts')||{};let plan=['SBGR','SBRJ'],speed=320,selected='SBGR',tab='flight',files=[],filter='',layers=[true,true,true,true,false],timer,segments=[],total=0;
+const valid=p=>Array.isArray(p)&&p.length<=400&&p.every(k=>typeof k==='string'&&Object.hasOwn(A,k)),data=()=>JSON.stringify({route:plan,speed,rways,branches,procedures:Object.fromEntries(Object.entries(routeCharts).filter(([k])=>k===plan[0]+'SID'||k===plan.at(-1)+'STAR'||k===plan.at(-1)+'IAC')),points:plan.filter(k=>A[k][7]==='f').map(k=>[k,...loc(k)])});
+function read(d){if(d.points)loadPoints(d.points);if(!valid(d.route)||!Number.isInteger(d.speed)||d.speed<1||d.speed>999)throw Error();if(d.procedures&&typeof d.procedures==='object')routeCharts=Object.fromEntries(Object.entries(d.procedures).filter(([k,v])=>/^[A-Z0-9]{4}(SID|IAC|STAR)$/.test(k)&&typeof v==='string'&&v.length<200));rways=Array.isArray(d.rways)?d.rways.slice(0,2):['',''];branches=d.branches||{};plan=d.route;speed=d.speed;selected=plan[0]||'SBGR'}
 try{read(JSON.parse(localStorage.getItem('atlasSA')))}catch{}
 const map=L.map('map',{zoomControl:false,attributionControl:false,preferCanvas:true,minZoom:2,maxZoom:15,zoomSnap:.25,maxBounds:[[-85,-180],[85,180]],zoomAnimation:false,fadeAnimation:false}).setView([-23,-45],7);
 function geo(list,color,weight,fill=false){return L.geoJSON(list,{interactive:false,style:{color,weight,fill,fillColor:'#233649',fillOpacity:1,opacity:.9}}).addTo(map)}
-geo(D.land,'#607d8e',1.2,true);const water=geo(D.water,'#285574',1.4),states=geo(D.states,'#62748b',1.1);geo(D.countries,'#a1aec0',1.4);
+const terrain=geo(D.land,'#607d8e',1.2,true);const water=geo(D.water,'#285574',1.4),states=geo(D.states,'#62748b',1.1);geo(D.countries,'#a1aec0',1.4);
 L.control.scale({imperial:false}).addTo(map);
 let overlay=L.DomUtil.create('canvas','leaflet-zoom-hide',map.getPane('overlayPane'));overlay.style.cssText='position:absolute;pointer-events:none;z-index:450';let hit=[];
 const loc=k=>A[k].slice(0,2),project=p=>map.latLngToContainerPoint(p),rad=Math.PI/180;
@@ -20,20 +20,20 @@ function point(a,b,f){let [p,q]=a.map(x=>x*rad),[r,s]=b.map(x=>x*rad),d=2*Math.a
 function paint(){
 let {x:w,y:h}=map.getSize(),z=map.getZoom(),scale=devicePixelRatio||1;L.DomUtil.setPosition(overlay,map.containerPointToLayerPoint([0,0]));overlay.width=w*scale;overlay.height=h*scale;overlay.style.width=w+'px';overlay.style.height=h+'px';let g=overlay.getContext('2d');g.scale(scale,scale);g.lineJoin='round';g.textBaseline='middle';hit=[];
 let boxes=[],free=(x,y,w,h)=>!boxes.some(([a,b,c,d])=>x<a+c&&a<x+w&&y<b+d&&b<y+h),inside=(x,y)=>x>-10&&y>-10&&x<w+10&&y<h+10;
-function text(s,x,y,color,size=12){g.font=size+'px Segoe UI';g.strokeStyle='#192c40';g.lineWidth=4;g.strokeText(s,x,y);g.fillStyle=color;g.fillText(s,x,y)}
-if(layers[3]){g.strokeStyle='#bcdfff15';g.lineWidth=1;g.beginPath();let step=z<5?10:z<7?2:z<9?1:.25;for(let i=-180;i<180;i+=step){let x=project([0,i]).x;g.moveTo(x,0);g.lineTo(x,h)}for(let i=-80;i<81;i+=step){let y=project([i,-50]).y;g.moveTo(0,y);g.lineTo(w,y)}g.stroke()}
-drawAir(g,z,w,h,free,boxes);for(let seg of segments){g.beginPath();for(let i=0;i<=64;i++){let {x,y}=project(point(seg.a,seg.b,i/64));if(!i)g.moveTo(x,y);else g.lineTo(x,y)}g.strokeStyle='#120f2d';g.lineWidth=7;g.stroke();g.strokeStyle='#c08aff';g.lineWidth=3.5;g.stroke()}
-function mark(k,active){let {x,y}=project(loc(k));if(!inside(x,y))return;let r=active?9:5,l=k.length*8+14,X=x+12+l>w?x-12-l:x+12,Y=y-11;if(!active&&!free(x-9,y-15,l+23,30))return;
-boxes.push([Math.min(X,x-10),y-16,l+26,32]);hit.push([x,y,k,X,l]);g.fillStyle=active?'#ab79ff':'#182d42';g.strokeStyle=active?'white':'#6bcce9';g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill();g.stroke();g.beginPath();g.moveTo(x-r*.5,y+r*.5);g.lineTo(x+r*.5,y-r*.5);g.stroke();if(active){g.fillStyle='#563497';g.beginPath();g.roundRect(X,Y,l,22,4);g.fill()}g.font='bold 12px Segoe UI';g.fillStyle=active?'#fff':'#89ddf5';g.fillText(k,X+5,y)}
-[...new Set(plan)].forEach(k=>mark(k,true));
+function text(s,x,y,color,size=12){g.font=size+'px Segoe UI';g.strokeStyle=light?'#f5f8fb':'#192c40';g.lineWidth=4;g.strokeText(s,x,y);g.fillStyle=color;g.fillText(s,x,y)}
+if(layers[3]){g.strokeStyle=light?'#49808a26':'#bcdfff15';g.lineWidth=1;g.beginPath();let step=z<5?10:z<7?2:z<9?1:.25;for(let i=-180;i<180;i+=step){let x=project([0,i]).x;g.moveTo(x,0);g.lineTo(x,h)}for(let i=-80;i<81;i+=step){let y=project([i,-50]).y;g.moveTo(0,y);g.lineTo(w,y)}g.stroke()}
+drawAir(g,z,w,h,free,boxes);for(let seg of segments){g.beginPath();for(let i=0;i<=64;i++){let {x,y}=project(point(seg.a,seg.b,i/64));if(!i)g.moveTo(x,y);else g.lineTo(x,y)}g.save();if(seg.dash)g.setLineDash([7,5]);g.strokeStyle=light?'#ffffff':'#120f2d';g.lineWidth=7;g.stroke();g.strokeStyle=seg.color;g.lineWidth=3.9;g.stroke();g.restore()}
+function mark(k,active,node){let {x,y}=project(node?.p||loc(k));if(!inside(x,y))return;let r=active?9:5,l=k.length*8+14,X=x+12+l>w?x-12-l:x+12,Y=y-11;if(!active&&!free(x-9,y-15,l+23,30))return;
+boxes.push([Math.min(X,x-10),y-16,l+26,32]);if(!node||A[k])hit.push([x,y,k,X,l]);g.fillStyle=active?hue[node.type]:'#182d42';g.strokeStyle=active?'white':'#6bcce9';g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill();g.stroke();g.beginPath();g.moveTo(x-r*.5,y+r*.5);g.lineTo(x+r*.5,y-r*.5);g.stroke();if(active){g.fillStyle=({airport:'#08695f',SID:'#ad3773',STAR:'#7743b6',IAC:'#a45010'})[node.type]||'#29496a';g.beginPath();g.roundRect(X,Y,l,22,4);g.fill()}g.font='bold 12px Segoe UI';g.fillStyle=active?'#fff':light?'#185979':'#89ddf5';g.fillText(k,X+5,y)}
+drawRunwayContext(g,z,w,h,boxes);drawPathTags(g,z,w,h,boxes);
 if(layers[0])for(let size of ['l','m','s']){if(size==='m'&&z<6||size==='s'&&!layers[4]&&z<9)continue;for(let k of keys)if(A[k][7]===size&&!plan.includes(k))mark(k,false)}
-extraPaint(g,z,w,h);if(layers[1])for(let [lat,lon,n,p] of D.cities){let {x,y}=project([lat,lon]),width=n.length*7;if(!inside(x,y)||p<120000/2**(z-6)||!free(x-width/2,y-12,width,24))continue;boxes.push([x-width/2,y-12,width,24]);text(n,x-width/2,y,'#a7bacd',p>1000000?15:12)}
+extraPaint(g,z,w,h);if(layers[1])for(let [lat,lon,n,p] of D.cities){let {x,y}=project([lat,lon]),width=n.length*7;if(!inside(x,y)||p<120000/2**(z-6)||!free(x-width/2,y-12,width,24))continue;boxes.push([x-width/2,y-12,width,24]);text(n,x-width/2,y,light?'#698598':'#a7bacd',p>1000000?15:12)}
 }
 map.on('moveend resize viewreset',paint);
 map.on('mousemove',e=>{$('coord').textContent=e.latlng.lat.toFixed(4)+'°   /   '+e.latlng.lng.toFixed(4)+'°';$('map').style.cursor=target(e)?'pointer':''});
 function target(e){let {x,y}=e.containerPoint;return hit.find(([a,b,k,X,l])=>Math.abs(y-b)<13&&(Math.abs(x-a)<12||x>=X&&x<X+l))?.[2]}
 map.on('click',e=>{let k=target(e);if(!measuring&&k)popup(k);$('options').hidden=true;$('results').replaceChildren()});
-function fit(){if(plan.length>1)map.fitBounds(plan.map(loc),{padding:[Math.min(105,map.getSize().x*.21),Math.min(125,map.getSize().y*.24)],maxZoom:9});else map.setView(plan.length?loc(plan[0]):[-15,-51],plan.length?8:4);paint()}
+function fit(){if(flightNodes.length>1)map.fitBounds(flightNodes.map(s=>s.p),{padding:[Math.min(105,map.getSize().x*.21),Math.min(125,map.getSize().y*.24)],maxZoom:11,animate:false});else map.setView(plan.length?loc(plan[0]):[-15,-51],plan.length?8:4);paint()}
 on('fit',fit);on('plus',()=>map.zoomIn());on('minus',()=>map.zoomOut());on('layers',()=>$('options').hidden=!$('options').hidden);
 $('options').innerHTML=['Aeroportos','Cidades','Rios','Grade geográfica','Pequenos aeródromos'].map((s,i)=>'<label><input type=checkbox data-i="'+i+'" '+(layers[i]?'checked':'')+'> '+s+'</label>').join('');
 $('options').onchange=e=>{layers[e.target.dataset.i]=e.target.checked;if(layers[2])water.addTo(map);else water.remove();paint()};
@@ -41,31 +41,40 @@ let plane=L.marker([0,0],{interactive:false,icon:L.divIcon({className:'plane',ic
 function stop(){clearInterval(timer);timer=null;$('play').textContent='▶'}
 function position(){let d=total*$('progress').value/1000;$('remaining').textContent=Math.round(total-d)+' NM restantes';if(!total||!+$('progress').value){plane.remove();return}let seg=segments.find(t=>d<=t.end&&t.length)||segments.at(-1),f=1-(seg.end-d)/seg.length,p=point(seg.a,seg.b,f),q=point(seg.a,seg.b,f+.001);plane.setLatLng(p).addTo(map);plane.getElement().firstChild.style.transform='rotate('+Math.atan2(q[1]-p[1],q[0]-p[0])/rad+'deg)'}
 on('play',()=>{if(timer)return stop();if(+$('progress').value===1000)$('progress').value=0;$('play').textContent='Ⅱ';timer=setInterval(()=>{$('progress').value=+$('progress').value+2;position();if(+$('progress').value>=1000)stop()},40)});$('progress').oninput=position;
-function update(){stop();$('progress').value=0;total=0;segments=[];for(let i=1;i<plan.length;i++){let a=loc(plan[i-1]),b=loc(plan[i]),length=map.distance(a,b)/1852;total+=length;segments.push({a,b,length,end:total})}position();$('player').hidden=!total;try{localStorage.setItem('atlasSA',data())}catch{}render();fit()}
+function recalc(){
+stop();$('progress').value=0;total=0;segments=[];flightNodes=pathNodes();
+for(let i=1;i<flightNodes.length;i++){
+ let x=flightNodes[i-1],y=flightNodes[i],a=x.p,b=y.p,length=map.distance(a,b)/1852;
+ if(!length)continue;total+=length;
+ let phase=x.type==='SID'&&y.type==='SID'||x.type==='airport'&&y.type==='SID'?'SID':y.type==='IAC'||x.type==='IAC'?'IAC':y.type==='STAR'&&x.type==='STAR'||x.type==='STAR'&&y.type==='airport'?'STAR':'';
+ let color=phase?({SID:'#dc468e',STAR:'#9052d7',IAC:'#e58820'})[phase]:light?'#514fb8':'#ac8dfe';
+ segments.push({a,b,length,end:total,color,dash:!!phase&&x.type!==y.type})
+}
+position();$('player').hidden=!total;try{localStorage.setItem('atlasSA',data())}catch{}pinRunways();render()
+}
+function update(){recalc();fit()}
 function popup(k){let a=A[k];if(small())$('side').hidden=true;map.setView(loc(k),Math.max(map.getZoom(),7),{animate:false});L.popup({maxWidth:245}).setLatLng(loc(k)).setContent('<h2>'+k+' · '+esc(a[2])+'</h2><p>'+esc(a[3])+'<br>'+esc(a[4])+' &nbsp; '+esc(a[5]||'—')+' ft</p><div class=row><button class=outline data-start="'+k+'">Origem</button><button class=outline data-via="'+k+'">+ Escala</button><button class=primary data-end="'+k+'">Destino</button></div><button class="link wide" data-chart="'+k+'">Ver cartas ↗</button>').openOn(map)}
-function render(){if(extra())return;
+function render(){strip();if(extra())return;
 $('flight').classList.toggle('on',tab==='flight');$('charts').classList.toggle('on',tab==='charts');
 let min=Math.round(total/speed*60),t=Math.floor(min/60)+'h '+String(min%60).padStart(2,'0'),el=$('content');
-if(tab==='flight'){
-el.innerHTML='<div class=row><h2 class=fill>Plano de voo</h2><button class=link id=reverse>⇄ Inverter</button></div><div class=summary><div class=row><h1>'+(plan[0]||'—')+'</h1><span class=purple>···· ✈ ····</span><h1>'+(plan.length>1?plan.at(-1):'—')+'</h1></div><div class=line></div><div class=row><div><small>Distância total</small><b>'+total.toFixed(1)+' <small style="display:inline">NM</small></b></div><div><small>Tempo estimado</small><b>'+t+'</b></div></div></div><div class=row><span class="dim fill">Velocidade média</span><input type=number aria-label=Velocidade min=1 max=999 id=speed class=number value="'+speed+'"> kt</div><h3>ITINERÁRIO</h3><div>'+plan.map((k,i)=>'<div class="leg row"><span class=dot></span><div class=fill><b>'+k+'</b> <small style="display:inline">'+esc(A[k][4])+'</small><small>'+esc(A[k][2]||A[k][3])+'</small></div><small>'+(i?segments[i-1].length.toFixed(1)+' NM':'Partida')+'</small><button title="Ver cartas" data-chart="'+k+'">'+icon('book')+'</button><button title="Remover" data-delete="'+i+'">×</button></div>').join('')+'</div><button class="wide outline" id=add>＋ Adicionar aeroporto</button><div class=row><button class=link id=load>Importar JSON</button><button class=link id=reset>Limpar</button><button class=link id=demo>Exemplo</button></div><p>Escolha um aeroporto na busca ou no mapa. Use o controle inferior para simular o trajeto.</p>';
-$('content').insertAdjacentHTML('beforeend',flightTools());wireRoute();on('add',()=>{$('q').focus();search()});on('reverse',()=>{plan.reverse();update()});on('reset',()=>{plan=[];update()});on('demo',()=>{plan=['SBGR','SBRJ'];update()});on('load',()=>$('import').click());$('speed').onchange=e=>{speed=Math.max(1,Math.min(999,Math.round(+e.target.value)||320));update()};return}
+if(tab==='flight'){flightUI(el,t);return}
 if(!A[selected]||A[selected][7]==='f')selected='SBGR';let a=A[selected],base='https://aisweb.decea.mil.br/?i=aerodromos&codigo='+selected,items=D.charts[selected]||[];
 el.innerHTML='<h3>BIBLIOTECA DE CARTAS</h3><select id=airport class=wide>'+[...new Set([selected,...plan.filter(k=>A[k][7]!=='f'),...Object.keys(D.charts).sort()])].map(k=>'<option value="'+k+'">'+k+' · '+esc(A[k][2])+'</option>').join('')+'</select><p>'+esc(a[3])+'</p>'+(a[6]==='BR'?'<a class="wide btn primary" target=_blank rel=noopener href="'+base+'">Consultar no AISWEB ↗</a>':'<p>O AISWEB cobre o Brasil. Abra uma carta local abaixo.</p>')+airportDetails(selected)+'<section id=catalog></section><h3>MINHAS CARTAS</h3><button class="outline wide" id=open>＋ Abrir PDF ou imagem</button>'+files.map((f,i)=>'<button class=link data-doc="'+i+'">'+esc(f.name)+'</button>').join('')+'<p>Arquivos locais desta sessão.</p>';chartUI();
 on('open',()=>$('local').click());$('airport').onchange=e=>{selected=e.target.value;filter='';map.setView(loc(selected),8);render()};
 }
-function swap(t){tab=t;hideReader();$('side').hidden=false;$('results').replaceChildren();map.closePopup();render();$('content').scrollTop=0}
+function swap(t){cancelPick();tab=t;hideReader();$('side').hidden=false;$('results').replaceChildren();map.closePopup();render();$('content').scrollTop=0}
 on('flight',()=>swap('flight'));on('charts',()=>swap('charts'));on('menu',()=>$('side').hidden=!$('side').hidden);on('about',()=>$('info').showModal());
 function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()}
 let index=keys.map(k=>[k,norm([k,...A[k].slice(2,5)].join(' '))]);
 function search(){let q=norm($('q').value.trim()),rank=k=>k===q?0:A[k][4]===q?1:k.startsWith(q)?2:A[k][7]==='l'?3:A[k][7]==='m'?4:5;let matches=q?index.filter(([k,n])=>n.includes(q)).map(a=>a[0]).sort((a,b)=>rank(a)-rank(b)).slice(0,10):['SBGR','SBRJ','SBSP','SBBR','SBGL'];$('results').innerHTML=(q&&Object.hasOwn(fixes,q)&&fixes[q]?'<button data-fix="'+esc(q)+'"><b>'+esc(q)+'</b>Fixo IFR · localizar</button>':'')+matches.map(k=>'<button data-pick="'+k+'"><b>'+k+'</b><span>'+esc(A[k][2])+' · '+esc(A[k][4])+'<br><small>'+esc(A[k][3])+'</small></span></button>').join('')||'<p>Nenhum aeroporto encontrado.</p>'}
-$('q').oninput=search;$('q').onkeydown=e=>{if(e.key==='Enter')$('results').querySelector('button')?.click();if(e.key==='Escape')$('results').replaceChildren()};
+$('q').oninput=search;$('q').onkeydown=e=>{if(e.key==='Enter')$('results').querySelector('button')?.click();if(e.key==='Escape'){cancelPick();$('results').replaceChildren()}};
 document.addEventListener('click',e=>{
-let d=e.target.closest('button')?.dataset;if(!e.target.closest('#searchBox'))$('results').replaceChildren();if(!d)return;
-if(d.fix){$('results').replaceChildren();$('q').value='';swap('flight');map.setView(fixes[d.fix],9);fixPopup(d.fix,fixes[d.fix])}if(d.pick){$('results').replaceChildren();$('q').value='';$('viewer').hidden=true;if(['charts','weather'].includes(tab)){selected=d.pick;filter='';render();map.setView(loc(selected),8)}else popup(d.pick)}
+let d=e.target.closest('button')?.dataset;if(!e.target.closest('#searchBox')){$('results').replaceChildren();cancelPick()};if(!d)return;
+if(d.fix){$('results').replaceChildren();$('q').value='';swap('flight');map.setView(fixes[d.fix],9);fixPopup(d.fix,fixes[d.fix])}if(d.pick&&changeEnd!==-1){let i=changeEnd;resetEnd(i,airportEnd(i));plan[i?Math.max(plan.length-1,1):0]=d.pick;cancelPick();$('q').value='';$('results').replaceChildren();update();return}if(d.pick){$('results').replaceChildren();$('q').value='';$('viewer').hidden=true;if(['charts','weather'].includes(tab)){selected=d.pick;filter='';render();map.setView(loc(selected),8)}else popup(d.pick)}
 if(d.chart){if(A[d.chart]?.[7]==='f'){map.setView(loc(d.chart),9);return}selected=d.chart;filter='';swap('charts')}
 if(d.delete!==undefined){plan.splice(+d.delete,1);update()}
 if(d.doc!==undefined)viewDoc(+d.doc);
-if(d.start||d.end||d.via){if(d.start)plan[0]=d.start;if(d.end)plan[plan.length<2?plan.length:plan.length-1]=d.end;if(d.via)plan.splice(plan.length<2?plan.length:plan.length-1,0,d.via);plan=plan.filter((k,i)=>k!==plan[i-1]).slice(0,400);update();swap('flight');if(small())$('side').hidden=true}
+if(d.start||d.end||d.via){if(d.start){resetEnd(0,plan[0]);plan[0]=d.start}if(d.end)resetEnd(1,plan.at(-1));if(d.end)plan[plan.length<2?plan.length:plan.length-1]=d.end;if(d.via)plan.splice(plan.length<2?plan.length:plan.length-1,0,d.via);plan=plan.filter((k,i)=>k!==plan[i-1]).slice(0,400);update();swap('flight');if(small())$('side').hidden=true}
 });
 $('local').onchange=e=>{for(let f of e.target.files)if(/\.(pdf|png|jpe?g|webp)$/i.test(f.name))files.push({file:f,url:URL.createObjectURL(f),name:f.name,pdf:/\.pdf$/i.test(f.name)});render();if(files.length)viewDoc(files.length-1);e.target.value=''};
 on('close',()=>$('viewer').hidden=true);on('export',()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data()],{type:'application/json'}));a.download='Atlas-'+plan.join('-').slice(0,90)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)});
@@ -74,7 +83,7 @@ let dismiss,measuring=false,measurePoints=[],measureLayer=L.layerGroup().addTo(m
 const notify=s=>{clearTimeout(dismiss);$('notice').textContent=s;$('notice').hidden=false;dismiss=setTimeout(()=>$('notice').hidden=true,4400)},btn=(id,t,kind='outline')=>'<button id="'+id+'" class="'+kind+'">'+t+'</button>',box=s=>'<div class=box>'+s+'</div>',options=(arr,val)=>arr.map(x=>'<option '+(x===val?'selected':'')+'>'+esc(x)+'</option>').join(''),ais=k=>'https://aisweb.decea.mil.br/?i=aerodromos&codigo='+k;
 const navTabs=['weather','traffic','simulator','tools'];
 for(let k of navTabs)on(k,()=>swap(k));
-on('theme',()=>{document.body.classList.toggle('day');save('day',document.body.classList.contains('day'))});if(prefs('day'))document.body.classList.add('day');
+on('theme',()=>{document.body.classList.toggle('day');light=!light;save('day',light);themeMap()});if(light)document.body.classList.add('day');
 function extra(){
 for(let k of ['flight','charts',...navTabs])$(k).classList.toggle('on',tab===k);
 if(!navTabs.includes(tab))return false;
@@ -93,10 +102,10 @@ if(d.pin!==undefined){let n=D.charts[selected][+d.pin][1];let ix=pins.findIndex(
 if(d.unpin!==undefined){pins.splice(+d.unpin,1);save('pins',pins);render()}
 if(d.rmap){if(runLayer)runLayer.remove();runLayer=L.featureGroup().addTo(map);for(let r of JSON.parse(desktop.read('airport',d.rmap).runways)){if(!r.slice(6).every(Boolean))continue;let a=[+r[6],+r[7]],b=[+r[8],+r[9]];L.polyline([a,b],{weight:7,color:'#c2cde0'}).addTo(runLayer);[a,b].forEach((p,i)=>L.circleMarker(p,{radius:4}).addTo(runLayer).bindTooltip(esc(r[i]),{permanent:true}))}if(runLayer.getLayers().length)map.fitBounds(runLayer.getBounds(),{padding:[70,70],maxZoom:15});else notify('Não há coordenadas das cabeceiras nesta base.')}
 });
-function flightTools(){return procButtons()+'<h3>ROTA POR TEXTO</h3><textarea rows=2 id=textRoute>'+plan.join(' ')+'</textarea><div class=row>'+btn('applyRoute','Aplicar')+btn('storePlan','Salvar voo')+'</div><p>Use códigos ICAO, fixos da base ou coordenadas no formato -23.1,-46.2.</p>'+btn('airportBtn','Pistas e cartas','link')+btn('routeBrief','SimBrief','link')+pinList()}
+function flightTools(){return procButtons()+'<h3>ROTA POR TEXTO</h3><textarea rows=2 id=textRoute>'+esc(textual(plan))+'</textarea><div class=row>'+btn('applyRoute','Aplicar')+btn('storePlan','Salvar voo')+'</div><p>Use códigos ICAO, fixos da base ou coordenadas no formato -23.1,-46.2.</p>'+btn('airportBtn','Pistas e cartas','link')+btn('routeBrief','SimBrief','link')+pinList()}
 function wireRoute(){if($('routeAuto'))on('routeAuto',autoRoute);on('airportBtn',()=>{selected=plan.find(k=>A[k][7]!=='f')||'SBGR';swap('charts')});on('routeBrief',()=>swap('tools'));
 on('storePlan',()=>{if(!plan.length)return;let list=prefs('flights')||[];list.unshift([new Date().toLocaleString('pt-BR'),JSON.parse(data())]);save('flights',list.slice(0,40));notify('Voo salvo em Ferramentas')});
-on('applyRoute',()=>{let p=[];for(let k of $('textRoute').value.toUpperCase().trim().split(/\s+/)){if(k==='DCT')continue;if(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(k)){let a=k.split(',').map(Number);k='P'+Date.now().toString(36).toUpperCase()+p.length;loadPoints([[k,...a]])}
+on('applyRoute',()=>{let tokens;try{tokens=expandAirways($('textRoute').value)}catch(e){return notify(e.message)}let p=[];for(let k of tokens){if(k==='DCT')continue;if(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(k)){let a=k.split(',').map(Number);k='P'+Date.now().toString(36).toUpperCase()+p.length;loadPoints([[k,...a]])}
 if(!Object.hasOwn(A,k)&&Object.hasOwn(fixes,k)&&fixes[k])loadPoints([[k,...fixes[k]]]);if(!Object.hasOwn(A,k))return notify('Ponto desconhecido: '+k);p.push(k)}if(valid(p)){plan=p;update()}else notify('Limite de 400 pontos')})}
 function weather(){
 let k=A[selected]?.[7]!=='f'?selected:'SBGR',a=wx[k]||[];
@@ -136,7 +145,7 @@ $('wayMode').selectedIndex=wayMode;$('wayMode').onchange=e=>{changeMode(e.target
 $('navfiles').onchange=async e=>{let f=Array.from(e.target.files),ff=f.find(x=>/^earth_fix.dat$/i.test(x.name)),fa=f.find(x=>/^earth_awy.dat$/i.test(x.name));if(!ff||!fa)return notify('Selecione os dois arquivos juntos.');let points=new Map();airways=[];fixes=Object.create(null);let text=await ff.text();cycle=text.slice(0,500).match(/cycle\s+(\d+)/i)?.[1]||'';for(let s of text.split(/\r?\n/)){let [x,y,n,a,r]=s.trim().split(/\s+/);if(!r||!n||!Number.isFinite(+x+ +y)||Math.abs(+x)>90||Math.abs(+y)>180)continue;points.set(n+'_'+r,[+x,+y]);if(!Object.hasOwn(fixes,n))fixes[n]=[+x,+y];else fixes[n]=null}
 for(let s of (await fa.text()).split(/\r?\n/)){let [a,r,,b,t,,,m,,,name]=s.trim().split(/\s+/),x=points.get(a+'_'+r),y=points.get(b+'_'+t);if(x&&y&&name)airways.push([x,y,+m,name,s.trim().split(/\s+/)[6],a,b])}source='X-Plane';changeMode(1);tools()};
 on('auto',autoRoute);on('pln',()=>{if(plan.length<2||[plan[0],plan.at(-1)].some(k=>A[k][7]==='f'))return notify('Escolha aeroportos de origem e destino');let dms=(v,n)=>{let t=Math.round(Math.abs(v)*360000);return (n?(v<0?'S':'N'):(v<0?'W':'E'))+Math.floor(t/360000)+'° '+Math.floor(t%360000/6000)+"' "+(t%6000/100).toFixed(2)+'"'};
-let xml='<?xml version="1.0" encoding="UTF-8"?><SimBase.Document Type="AceXML" version="1,0"><Descr>AceXML Document</Descr><FlightPlan.FlightPlan><Title>'+plan[0]+' to '+plan.at(-1)+'</Title><FPType>VFR</FPType><RouteType>Direct</RouteType><CruisingAlt>0</CruisingAlt><DepartureID>'+plan[0]+'</DepartureID><DestinationID>'+plan.at(-1)+'</DestinationID>'+plan.map(k=>'<ATCWaypoint id="'+k+'"><ATCWaypointType>'+(A[k][7]==='f'?'User':'Airport')+'</ATCWaypointType><WorldPosition>'+dms(A[k][0],true)+','+dms(A[k][1],false)+',+000000.00</WorldPosition>'+(A[k][7]==='f'?'':'<ICAO><ICAOIdent>'+k+'</ICAOIdent></ICAO>')+'</ATCWaypoint>').join('')+'</FlightPlan.FlightPlan></SimBase.Document>';let a=document.createElement('a');a.download='Atlas.pln';a.href=URL.createObjectURL(new Blob([xml],{type:'application/xml'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)})
+let xml='<?xml version="1.0" encoding="UTF-8"?><SimBase.Document Type="AceXML" version="1,0"><Descr>AceXML Document</Descr><FlightPlan.FlightPlan><Title>'+plan[0]+' to '+plan.at(-1)+'</Title><FPType>VFR</FPType><RouteType>Direct</RouteType><CruisingAlt>0</CruisingAlt><DepartureID>'+plan[0]+'</DepartureID><DestinationID>'+plan.at(-1)+'</DestinationID>'+flightNodes.map(({key:k,p,type})=>'<ATCWaypoint id="'+k+'"><ATCWaypointType>'+(type!=='airport'?'User':'Airport')+'</ATCWaypointType><WorldPosition>'+dms(p[0],true)+','+dms(p[1],false)+',+000000.00</WorldPosition>'+(type!=='airport'?'':'<ICAO><ICAOIdent>'+k+'</ICAOIdent></ICAO>')+'</ATCWaypoint>').join('')+'</FlightPlan.FlightPlan></SimBase.Document>';let a=document.createElement('a');a.download='Atlas.pln';a.href=URL.createObjectURL(new Blob([xml],{type:'application/xml'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)})
 }
 map.on('click',e=>{if(!measuring)return;if(measurePoints.length===2){measurePoints=[];measureLayer.clearLayers()}let b=e.latlng;measurePoints.push(b);L.circleMarker(b,{radius:5,color:'#ffdb88'}).addTo(measureLayer);if(measurePoints.length===2){let a=measurePoints[0],d=(b.lng-a.lng)*rad,x=Math.sin(d)*Math.cos(b.lat*rad),y=Math.cos(a.lat*rad)*Math.sin(b.lat*rad)-Math.sin(a.lat*rad)*Math.cos(b.lat*rad)*Math.cos(d),s=(a.distanceTo(b)/1852).toFixed(1)+' NM · '+((Math.atan2(x,y)/rad+360)%360).toFixed(1)+'°T';L.polyline(measurePoints,{color:'#ffdb88',dashArray:'6 5'}).addTo(measureLayer).bindTooltip(s,{permanent:true});if($('distance'))$('distance').textContent=s}});
 function extraPaint(g,z,w,h){
@@ -146,7 +155,7 @@ on('overlay',()=>{imageLayer?.remove();imageLayer=L.imageOverlay(files[current].
 window.addEventListener('unhandledrejection',e=>notify('Serviço indisponível ou dados ausentes. Confira a conexão e tente novamente.'));
 function autoRoute(){
 if(plan.length<2||!wayMode||!airways.length)return notify('Defina origem e destino e escolha IFR de alta ou baixa.');
-let graph=new Map(),names=new Map(),a=loc(plan[0]),b=loc(plan.at(-1)),end=plan.at(-1);
+let graph=new Map(),names=new Map(),a=brazil.points[chosen('SID')?.codes.at(-1)]||loc(plan[0]),b=brazil.points[chosen('STAR')?.codes[0]]||loc(plan.at(-1)),end=plan.at(-1);
 for(let [x,y,m,n,dir,l,r] of airways){if(m!==wayMode)continue;names.set(x,l);names.set(y,r);if(!graph.has(x))graph.set(x,[]);if(!graph.has(y))graph.set(y,[]);if(dir!=='B')graph.get(x).push(y);if(dir!=='F')graph.get(y).push(x)}
 function nearest(p){return Array.from(graph.keys()).map(k=>[k,map.distance(p,k)]).filter(t=>t[1]<150000).sort((a,b)=>a[1]-b[1]).slice(0,4)}
 let frontier=new Set(),cost=new Map(),est=new Map(),prev=new Map(),goals=new Map(nearest(b));
@@ -164,11 +173,44 @@ function brazilMode(){
  airways=brazil.edges.map(([l,r,m,n,d,lo,hi])=>[fixes[l],fixes[r],m,n,d,l,r,lo,hi]);cycle='26/11/2026';source='GeoAISWEB · '+cycle;
 }
 brazilMode();wayMode=prefs('ifrMode')??2;
-function changeMode(m){wayMode=m;save('ifrMode',m);$('ifrMode').value=m;if($('wayMode'))$('wayMode').selectedIndex=m;paint()}
+function changeMode(m){wayMode=m;strip();save('ifrMode',m);$('ifrMode').value=m;if($('wayMode'))$('wayMode').selectedIndex=m;paint()}
 $('ifrMode').value=wayMode;$('ifrMode').onchange=e=>changeMode(+e.target.value);
+function drawRunwayContext(g,z,w,h,boxes){
+ if(z<11)return;
+ for(let i of [0,1]){
+ const chosenRun=rw(i);if(!chosenRun?.geo)continue;
+ for(let [j,r] of strips(airportEnd(i)).entries()){
+ if(!r.geo||r.name===chosenRun.name)continue;
+ let a=project(r.p),b=project(r.q),selectedPair=r.q[0]===chosenRun.p[0]&&r.q[1]===chosenRun.p[1];
+ if(!selectedPair&&r.name<strips(airportEnd(i)).find(q=>q.p[0]===r.q[0]&&q.p[1]===r.q[1])?.name){
+ g.save();g.lineCap='round';g.strokeStyle='#73899b';g.lineWidth=9;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();g.lineWidth=1;g.strokeStyle='#fff';g.setLineDash([6,5]);g.stroke();g.restore()}
+ if(!inside12(a,w,h))continue;let d=a.distanceTo(b)||1,x=a.x+32*(a.x-b.x)/d,y=a.y+32*(a.y-b.y)/d;
+ g.save();g.fillStyle='#546a7f';g.beginPath();g.roundRect(x-18,y-10,36,20,6);g.fill();g.fillStyle='#fff';g.font='bold 11px Segoe UI';g.textAlign='center';g.fillText(r.name,x,y);g.restore();boxes.push([x-20,y-12,40,24])
+ }
+ }
+}
+function inside12(p,w,h){return p.x>0&&p.y>0&&p.x<w&&p.y<h}
+function drawPathTags(g,z,w,h,boxes){
+ let reserved=[],spots=flightNodes.map(n=>({...n,xy:project(n.p)})).filter(n=>inside12(n.xy,w,h));
+ for(let s of spots){let {x,y}=s.xy;reserved.push([x-7,y-7,14,14]);if(s.type==='airport'&&z>=11&&rw(s.key===plan[0]?0:1))reserved.push([x-62,y-56,124,110])}
+ function space(x,y,l){return x>5&&x+l<w-5&&y>62&&y<h-28&&!reserved.some(([a,b,c,d])=>x<a+c+4&&x+l>a-4&&y<b+d+3&&y+19>b-3)}
+ for(let node of spots.sort((a,b)=>Number(b.type==='airport')-Number(a.type==='airport'))){
+ let {x,y}=node.xy,k=node.key,l=8*k.length+12,col=({airport:'#087566',SID:'#ad3773',STAR:'#7743b6',IAC:'#a45010',manual:'#37734b',radio:'#835d14'})[node.type]||'#29496a';
+ let label;
+ for(let off of [0,-24,24,-48,48,-72,72,-96,96]){
+ for(let X of [x+11,x-l-11,x-l/2]){let Y=y-10+off;if(space(X,Y,l)){label=[X,Y];break}}
+ if(label)break}
+ g.save();if(label){let [X,Y]=label;reserved.push([X,Y,l,19]);if(Math.abs(Y+10-y)>11){g.beginPath();g.moveTo(x,y);g.lineTo(Math.max(X,Math.min(X+l,x)),Y+10);g.lineWidth=1.25;g.strokeStyle=col;g.stroke()}
+ g.fillStyle=col;g.beginPath();g.roundRect(X,Y,l,19,5);g.fill();g.fillStyle='#fff';g.font='bold 11px Segoe UI';g.textAlign='center';g.fillText(k,X+l/2,Y+9.5);
+ if(A[k])hit.push([x,y,k,X,l])}
+ g.fillStyle=col;g.lineWidth=2;g.strokeStyle='#fff';g.beginPath();g.arc(x,y,node.type==='airport'?7:4,0,Math.PI*2);g.fill();g.stroke();g.restore()
+ }
+ boxes.push(...reserved)
+}
+
 function drawAir(g,z,w,h,free,boxes){
  fixHit=[];if(!wayMode||z<5)return;
- let seen=new Map(),labels=[];g.save();g.lineWidth=1.15;g.strokeStyle=wayMode===2?'#67abc085':'#8dc3ab96';g.beginPath();
+ let seen=new Map(),labels=[];g.save();g.lineWidth=1.15;g.strokeStyle=wayMode===2?light?'#448da18a':'#67abc085':light?'#488d8588':'#8dc3ab96';g.beginPath();
  for(let [a,b,m,n,d,l,r,lo,hi] of airways){if(m!==wayMode)continue;let u=project(a),v=project(b);
  if(Math.max(u.x,v.x)<0||Math.min(u.x,v.x)>w||Math.max(u.y,v.y)<0||Math.min(u.y,v.y)>h)continue;
  g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);seen.set(l,u);seen.set(r,v);let len=u.distanceTo(v);
@@ -177,11 +219,11 @@ function drawAir(g,z,w,h,free,boxes){
  g.stroke();g.textAlign='center';g.font='600 10px Segoe UI';g.lineWidth=1;
  for(let [x,y,n,d,u,v,lo,hi] of labels){
  let s=n+(z>=10&&lo?' · FL'+lo+'–'+hi:''),len=g.measureText(s).width+10;
- if(!free(x-len/2-3,y-11,len+6,22))continue;boxes.push([x-len/2-3,y-11,len+6,22]);g.fillStyle='#142c40';g.fillRect(x-len/2,y-7,len,14);g.strokeStyle='#507788';g.strokeRect(x-len/2,y-7,len,14);g.fillStyle='#a0d9e8';g.fillText(s,x,y);
+ if(!free(x-len/2-3,y-11,len+6,22))continue;boxes.push([x-len/2-3,y-11,len+6,22]);g.fillStyle=light?'#436a78':'#142c40';g.fillRect(x-len/2,y-7,len,14);g.strokeStyle='#507788';g.strokeRect(x-len/2,y-7,len,14);g.fillStyle=light?'#ebfaff':'#a0d9e8';g.fillText(s,x,y);
  if(d!=='N'&&z>=8){let t=d==='B'?.3:.7;g.save();g.translate(u.x+(v.x-u.x)*t,u.y+(v.y-u.y)*t);g.rotate(Math.atan2(v.y-u.y,v.x-u.x)+(d==='B'?Math.PI:0));g.fillText('▶',0,0);g.restore()}}
  if(z>=6.5)for(let [n,p] of seen){let {x,y}=p;if(x<0||x>w||y<0||y>h||!free(x-4,y-4,8,8))continue;
  g.strokeStyle='#a2c3d3';g.fillStyle='#1b3345';g.beginPath();g.moveTo(x,y-4);g.lineTo(x+4,y+3);g.lineTo(x-4,y+3);g.closePath();g.fill();g.stroke();
- fixHit.push([x,y,n]);if(z>=7.25&&free(x-22,y+5,44,14)){boxes.push([x-22,y+5,44,14]);g.fillStyle='#b9d1db';g.fillText(n,x,y+11)}}
+ fixHit.push([x,y,n]);if(z>=7.25&&free(x-22,y+5,44,14)){boxes.push([x-22,y+5,44,14]);g.fillStyle=light?'#486b80':'#b9d1db';g.fillText(n,x,y+11)}}
  g.restore()
 }
 function fixPopup(n,p){
@@ -208,7 +250,7 @@ function chartUI(){
  }
  $('chartSearch').value=chartQuery;$('chartSearch').oninput=e=>{chartQuery=e.target.value;list()};
  $('filter').onchange=e=>{filter=e.target.value;chartUI()};$('runway').onchange=e=>{chartRun=e.target.value;list()};list();
- on('refresh',async()=>{let b=$('refresh');b.textContent='Consultando…';b.disabled=true;try{D.charts[k]=await desktop.chart(k);if(tab==='charts'&&selected===k)chartUI();notify('Índice atualizado · '+k)}catch{notify('Sem índice disponível. Consulte a ficha do AISWEB.')}finally{b.textContent='↻ Atualizar AISWEB';b.disabled=false}})
+ on('refresh',async()=>{let b=$('refresh');b.textContent='Consultando…';b.disabled=true;try{D.charts[k]=await desktop.chart(k);save('catalog12',D.charts);if(tab==='charts'&&selected===k)chartUI();notify('Índice atualizado · '+k)}catch{notify('Sem índice disponível. Consulte a ficha do AISWEB.')}finally{b.textContent='↻ Atualizar AISWEB';b.disabled=false}})
 }
 let proc=null;
 document.addEventListener('click',e=>{let d=e.target.closest('button')?.dataset;if(!d)return;
@@ -230,7 +272,7 @@ function prepare(name){$('notice').hidden=true;
  $('pen').hidden=true;$('pdfbar').hidden=true;$('ink').textContent='Desenhar';$('overlay').hidden=true;$('attach').hidden=true;$('doc').style.cssText='';$('doc').textContent='Carregando carta…';if(small())$('side').hidden=true
 }
 function bindLabel(){if(!proc)return;$('attach').hidden=!['SID','STAR','IAC'].includes(proc.g);$('attach').textContent=routeCharts[proc.k+proc.g]===proc.n?'Desvincular':'Vincular ao voo'}
-on('attach',()=>{if(!proc)return;let {k,g,n}=proc;if(k!==(g==='SID'?plan[0]:plan.at(-1)))return notify('Escolha a SID na origem ou a STAR e a IAC no destino do voo.');if(routeCharts[k+g]===n)delete routeCharts[k+g];else routeCharts[k+g]=n;save('routeCharts',routeCharts);try{localStorage.setItem('atlasSA',data())}catch{}bindLabel();render();notify('Seleção da carta atualizada. A rota não foi alterada.')});
+on('attach',()=>{if(!proc)return;let {k,g,n}=proc;if(k!==(g==='SID'?plan[0]:plan.at(-1)))return notify('Escolha a SID na origem ou a STAR e a IAC no destino do voo.');if(routeCharts[k+g]===n)delete routeCharts[k+g];else routeCharts[k+g]=n;save('routeCharts',routeCharts);try{localStorage.setItem('atlasSA',data())}catch{}bindLabel();recalc();fit();notify('Carta atualizada. Confira a compatibilidade com a pista em Voo.')});
 async function viewDoc(i){
  let id=++token;proc=null;current=i;let f=files[i];prepare(f.name);
  try{if(f.pdf)await pdfOpen(new Uint8Array(await f.file.arrayBuffer()),id);
@@ -273,6 +315,198 @@ $('sheet').onpointermove=e=>{if(pan)$('sheet').scrollTo(pan[2]+pan[0]-e.clientX,
 function hideReader(){++token;++pageToken;drawTask?.cancel();pdfTask?.destroy().catch(()=>{});pdfTask=null;pdfDoc=null;$('viewer').hidden=true;$('doc').replaceChildren()}
 on('close',hideReader);window.addEventListener('keydown',e=>{if($('viewer').hidden)return;if(e.key==='Escape')hideReader();if(e.key==='PageDown')$('next').click();if(e.key==='PageUp')$('prev').click()});
 
+const hue={airport:'#27c6ae',rw:'#44bdf5',SID:'#f07fb9',STAR:'#bd98ff',IAC:'#ffbc69',fix:'#b3cce8',radio:'#f2d978',manual:'#99dc91',airway:'#8598b7'};
+const sequences={
+ 'SBSP SID BAIAN 3A':'SP102 BAIAN',
+ 'SBSP SID BAIAN 3B':'SP107 VUNVU SP108 BAIAN',
+ 'SBSP SID SEDLO 1A':'SP082 SP083 SEDLO',
+ 'SBSP SID UBRAM 1A':'SP053 SP081 SP066 SP039 SP038 XOGOD UMRAR UBRAM',
+ 'SBSP SID UBRAM 1B':'SP074 SP079 SP038 XOGOD UMRAR UBRAM',
+ 'SBSP SID UGTIX 1B':'SP082 SP083 SEDLO SP084 SP086 UGTIX',
+ 'SBSP SID UGTIX 2A':'SP104 SP106 UTKOM SP084 SP086 UGTIX',
+ 'SBSP SID UTKOM 1A':'SP104 SP106 UTKOM',
+ 'SBGR SID AKRER 3A':'ISNAP GR048 AKRER',
+ 'SBGR SID AMVUL 6A':'AMVUL GR222 GR217 GR321',
+ 'SBGR SID CGO 4B':'EVNEB GR237 VUNVU CGO',
+ 'SBGR SID CGO 5A':'GR317 GR319 UGIKI GR212 CGO',
+ 'SBGR SID EKOPO 1A':'AMVUL GR027 EKOPO',
+ 'SBGR SID EVNEB 3A':'EVNEB GR237 GR242 GR232',
+ 'SBGR SID ISNAP 2A':'ISNAP GR237 GR242 GR232',
+ 'SBGR SID NIBRU 3A':'GR209 EKOPO NIBRU',
+ 'SBGR SID UREMI 3A':'GR209 EKOPO UREMI',
+ 'SBGR SID ORONU 1A':'GR226 GR316 GR306 GR223 GR224 ORONU',
+ 'SBGR SID ORONU 1B':'GR226 GR227 EDLUT GR324 GR223 GR322 GR292 GR021 GR022 ORONU',
+ 'SBGR SID REORI 3A':'REORI GR222 GR217 GR321',
+ 'SBGR SID XOLUS 1A':'GR323 GR081 GR082 GR083 GR084 GR086 XOLUS',
+ 'SBGR SID ZORZA 3A':'AMVUL GR027 GR209 GR212 CGO ZORZA',
+ 'SBGR SID ZORZA 5B':'ISNAP GR237 VUNVU CGO ZORZA',
+ 'SBRJ STAR ASALU 1B':'ASALU RJ312 RJ311 MOVGI',
+ 'SBRJ STAR ASALU 1C':'ASALU RJ312 RJ314 RJ316 EVRIR',
+ 'SBRJ STAR GELUT 1A':'ASALU GELUT',
+ 'SBRJ STAR KOXUN 1A':'ASALU GELUT KOXUN',
+ 'SBRJ STAR MAKTI 1B':'MAKTI EVRIR',
+ 'SBRJ STAR SINAG 1B':'SINAG UMDED EVRIR',
+ 'SBRJ STAR MAKTI 2A':'MAKTI MOVGI',
+ 'SBRJ STAR SINAG 1A':'SINAG UMDED TOLOM POPSU',
+ 'SBRJ STAR ROPAS 1A':'ROPAS KABUK RJ021 RJ308 ASALU GELUT',
+ 'SBRJ IAC RNP A':'RJ222 RJ112 RJ111',
+ 'SBRJ IAC RNP B':'RJ222 RJ112 RJ111',
+ 'SBRJ IAC RNP E':'GELUT KOXUN RJ031 RJ107 RJ941',
+ 'SBRJ IAC RNP F':'KOXUN RJ031 RJ107 RJ941'
+};
+const runCache={},radioIDs=new Set(radio.map(r=>r[0])),airportEnd=i=>i?plan.at(-1):plan[0];
+function strips(k){
+ if(!k||!A[k]||A[k][7]==='f')return [];
+ if(runCache[k])return runCache[k];
+ const rec=desktop.read('airport',k);
+ return runCache[k]=JSON.parse(rec?.runways||'[]').flatMap(r=>[0,1].map(i=>({name:r[i],length:Math.round(Number(r[2])*.3048),p:r.slice(6+i*2,8+i*2).map(Number),q:r.slice(8-i*2,10-i*2).map(Number),geo:r.slice(6).every(Boolean)}))).filter(r=>r.name).sort((a,b)=>a.name.localeCompare(b.name))
+}
+function rw(i){return strips(airportEnd(i)).find(r=>r.name===rways[i])}
+const applies=(n,r)=>{let list=n.match(/\b(?:0[1-9]|[12]\d|3[0-6])[LRC]?\b/g)||[];return list.some(x=>x===r||x.length===2&&r.startsWith(x))};
+function variants(g,n){
+ let codes=[...n.matchAll(/\b([A-Z]{3,5})\s+(\d[A-Z])\b/g)].map(m=>m[1]+' '+m[2]);
+ return g==='IAC'||!codes.length?[n.split(/\s+RWY\s+/)[0]]:codes
+}
+function procedures(k,g,r){
+ if(!r)return [];
+ return (D.charts[k]||[]).filter(([t,n])=>t===g&&applies(n,r)).flatMap(([,n])=>variants(g,n).map(label=>({label,n})))
+}
+function chosen(g){
+ let i=g==='SID'?0:1,k=airportEnd(i),n=routeCharts[k+g];
+ if(!n||!rw(i)||!applies(n,rways[i])||!D.charts[k]?.some(row=>row[0]===g&&row[1]===n))return;
+ let label=variants(g,n).find(s=>s===branches[g])||variants(g,n)[0];
+ let seq=sequences[k+' '+g+' '+label],id=label.split(' ')[0],anchor=g!=='IAC'&&Object.hasOwn(brazil.points,id)&&map.distance(loc(k),brazil.points[id])<480000?id:'';
+ if(k==='SBRJ'&&g==='STAR'&&seq?.startsWith('ASALU ')&&plan.at(-2)==='KEVUN')seq='RJ313 RJ307 RJ021 RJ308 '+seq;
+ if(k==='SBRJ'&&g==='STAR'&&seq?.startsWith('ASALU ')&&plan.at(-2)==='TOKIM')seq='KOSRU GETVU GIMPI RJ017 '+seq;
+ let codes=(seq||anchor).split(' ').filter(x=>Object.hasOwn(brazil.points,x));
+ return {k,n,g,label,codes,detail:seq?'Fixos da carta':codes.length?'Apenas fixo de referência':'Somente carta'}
+}
+function pathNodes(){
+ let out=[];
+ const append=(key,p,type)=>{if(!p||out.at(-1)?.key===key)return;out.push({key,p,type})};
+ const routeFix=k=>A[k][7]!=='f'?'airport':radioIDs.has(k)?'radio':Object.hasOwn(brazil.points,k)?'fix':'manual';
+ function procedure(g){for(let k of chosen(g)?.codes||[])append(k,brazil.points[k],g)}
+ if(plan.length){append(plan[0],rw(0)?.geo?rw(0).q:loc(plan[0]),routeFix(plan[0]));
+ if(plan.length>1){procedure('SID');plan.slice(1,-1).forEach(k=>append(k,loc(k),routeFix(k)));procedure('STAR');procedure('IAC');append(plan.at(-1),rw(1)?.geo?rw(1).p:loc(plan.at(-1)),routeFix(plan.at(-1)))}}
+ return out
+}
+function pinRunways(){
+ if(runLayer)runLayer.remove();runLayer=L.layerGroup().addTo(map);
+ for(let i of [0,1]){
+ let s=rw(i);if(!s||!s.geo)continue;
+ const refs=(i?['STAR','IAC']:['SID']).map(chosen).filter(o=>o&&!o.codes.length);
+ if(refs.length)L.marker(s.p,{opacity:0,interactive:false}).addTo(runLayer).bindTooltip(esc(refs.map(r=>r.label).join(' · '))+' · carta',{permanent:true,className:'rlabel',direction:'left',offset:[-19,-8]});
+ let col=i?hue.STAR:hue.rw;
+ L.polyline([s.p,s.q],{color:'#0b1727',weight:12,interactive:false}).addTo(runLayer);
+ L.polyline([s.p,s.q],{color:col,weight:8,interactive:false}).addTo(runLayer);
+ L.polyline([s.p,s.q],{color:'#fff',weight:1.5,dashArray:'7 5',interactive:false}).addTo(runLayer);
+ L.circleMarker(s.p,{radius:6,color:col,fillColor:'#101a2a',fillOpacity:1}).addTo(runLayer).bindTooltip((i?'Pouso ':'Decolagem ')+esc(s.name),{permanent:map.getZoom()>=11,direction:i?'bottom':'top',offset:[0,i?15:-15],className:'rlabel'})
+ }
+}
+map.on('zoomend',()=>runLayer?.eachLayer(l=>{if(l instanceof L.CircleMarker&&l.getTooltip?.()){let tip=l.getTooltip();tip.options.permanent=map.getZoom()>=11;if(tip.options.permanent)l.openTooltip();else l.closeTooltip()}}));
+function zoomRun(i){
+ let s=rw(i);if(!s?.geo){map.setView(loc(airportEnd(i)),13);return notify('Coordenadas da pista indisponíveis. Mostrando o aeroporto.')}
+ map.fitBounds(strips(airportEnd(i)).filter(r=>r.geo).map(r=>r.p),{padding:[100,145],maxZoom:15,animate:false})
+}
+function section(i){
+ let k=airportEnd(i);if(!k||i&&plan.length<2)return '<button class="outline wide" id=chooseEnd>＋ Escolher '+(i?'destino':'origem')+'</button>';
+ let a=A[k],r=rw(i),opts=strips(k);
+ return '<section class="terminal '+(i?'arr':'dep')+'"><div class="termHead"><span>'+(i?'DESTINO':'ORIGEM')+'</span><button data-change="'+i+'">Trocar</button><button title="Abrir cartas" data-chart="'+k+'">'+icon('book')+'</button></div><div class=city><b>'+k+'</b> '+esc(a[4])+' <small>'+esc(a[2])+'</small></div><div class=pickline><label>Pista de '+(i?'pouso':'decolagem')+'<select id=rw'+i+' data-rw="'+i+'"><option value="">'+(opts.length?'Selecionar pista':'Sem pistas na base')+'</option>'+opts.map(s=>'<option value="'+esc(s.name)+'" '+(r===s?'selected':'')+'>'+esc(s.name)+' · '+s.length+' m</option>').join('')+'</select></label><button data-zoomrun="'+i+'" title="Localizar pista">'+icon('fit')+'</button></div>'+
+ (i?['STAR','IAC']:['SID']).map(g=>{
+ let items=procedures(k,g,r?.name),cur=chosen(g);
+ return '<div class=pickline><label>'+({SID:'Saída · SID',STAR:'Chegada · STAR',IAC:'Aproximação · IAC'})[g]+'<select data-phase="'+g+'" id="sel'+g+'" '+(!items.length?'disabled':'')+'><option value="">'+(!r?'Escolha a pista':items.length?'Selecionar ('+items.length+')':'Sem carta compatível')+'</option>'+items.map(({n,label},j)=>'<option value="'+j+'" '+(cur?.label===label&&cur.n===n?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label><button title="Ver carta" data-procopen="'+g+'" '+(!cur?'disabled':'')+'>'+icon('book')+'</button></div>'+(cur?'<small style="color:'+hue[g]+'">'+cur.detail+' · '+esc(cur.codes.join(' › ')||cur.label)+'</small>':'')
+ }).join('')+(r&&a[6]==='BR'?'<button class=refreshProc data-sync="'+k+'">↻ Atualizar procedimentos</button>':'')+'</section>'
+}
+function flightUI(el,t){
+ el.innerHTML='<div class="row planhead"><h2 class=fill>Plano de voo</h2><button id=reverse title="Inverter rota">⇄ Inverter</button></div><div class=totals><b>'+total.toFixed(1)+' NM</b><span>'+t+'</span><label><input id=speed aria-label="Velocidade" type=number class=number min=1 max=999 value="'+speed+'"> kt</label></div>'+section(0)+section(1)+'<div class=flightactions><button class=primary id=routeAuto>Calcular por aerovias</button><button class=outline id=add>＋ Escala</button></div><p>Traçado de estudo por segmentos retos. Não reproduz curvas, vetores ou restrições.</p><details><summary>Editar e salvar plano</summary><textarea rows=3 id=textRoute>'+esc(textual(plan))+'</textarea><div class=row>'+btn('applyRoute','Aplicar')+btn('storePlan','Salvar voo')+'</div><div class=row>'+btn('load','Importar','link')+btn('reset','Limpar','link')+btn('demo','Exemplo','link')+'</div><div class=row>'+btn('airportBtn','Cartas','link')+btn('routeBrief','SimBrief','link')+'</div></details>'+pinList();
+ wireRoute();on('add',()=>{changeEnd=-1;$('q').focus();search()});if($('chooseEnd'))on('chooseEnd',()=>chooseEndpoint(plan.length?1:0));
+ on('reverse',()=>{plan.reverse();rways.reverse();routeCharts={};branches={};update()});
+ on('reset',()=>{plan=[];clearSelections();update()});on('demo',()=>{plan=['SBGR','SBRJ'];clearSelections();update()});on('load',()=>$('import').click());
+ $('speed').onchange=e=>{speed=Math.max(1,Math.min(999,Math.round(+e.target.value)||320));update()}
+}
+function clearSelections(){rways=['',''];branches={};routeCharts={}}
+let changeEnd=-1;
+function chooseEndpoint(i){changeEnd=i;$('q').value='';$('q').placeholder=i?'Buscar destino':'Buscar origem';$('q').focus();search()}
+function cancelPick(){changeEnd=-1;$('q').placeholder='ICAO, IATA, cidade ou aeroporto'}
+function resetEnd(i,k){rways[i]='';for(let g of i?['STAR','IAC']:['SID']){delete branches[g];delete routeCharts[k+g]}}
+document.addEventListener('change',e=>{
+ let d=e.target.dataset;
+ if(d.rw!==undefined){let i=+d.rw,k=airportEnd(i);rways[i]=e.target.value;
+ for(let g of i?['STAR','IAC']:['SID'])if(!chosen(g)){delete routeCharts[k+g];delete branches[g]}
+ update();if(rways[i])zoomRun(i)}
+ if(d.phase){let g=d.phase,i=g==='SID'?0:1,k=airportEnd(i),opt=e.target.value===''?null:procedures(k,g,rways[i])[+e.target.value];
+ if(opt){branches[g]=opt.label;routeCharts[k+g]=opt.n}else{delete branches[g];delete routeCharts[k+g]}
+ update();if(opt&&chosen(g)?.detail!=='Fixos da carta')notify('Sequência completa indisponível. Consulte a carta do procedimento.')}
+});
+document.addEventListener('click',async e=>{
+ let d=e.target.closest('button')?.dataset;if(!d)return;
+ if(d.change!==undefined)chooseEndpoint(+d.change);
+ if(d.zoomrun!==undefined)zoomRun(+d.zoomrun);
+ if(d.procopen){let item=chosen(d.procopen);if(item)readOfficial(item.k,item.g,item.n)}
+ if(d.sync){let k=d.sync;try{D.charts[k]=await desktop.chart(k);save('catalog12',D.charts);recalc();paint();notify('Procedimentos atualizados para '+k)}catch{notify('Índice indisponível. A base anterior foi mantida.')}}
+ if(d.locate!==undefined){let pt=flightNodes[+d.locate];if(pt)map.setView(pt.p,Math.max(10,map.getZoom()))}
+});
+function strip(){
+ $('trail').hidden=tab!=='flight';if(tab!=='flight')return;
+ let html='',done=new Set();
+ function chip(k,t,meta,at=''){html+='<button class="piece" style="--tone:'+hue[t]+'" title="'+esc(meta)+'" '+at+'><span>'+esc(k)+'</span></button>'}
+ function procChip(g){let cur=chosen(g);if(cur&&!done.has(g)){chip(cur.label,g,g+' · '+cur.detail,'data-procopen="'+g+'"');done.add(g)}}
+ flightNodes.forEach(({key,type},i)=>{
+ if(i===1&&rw(0))chip('RW '+rways[0],'rw','Decolagem','data-zoomrun="0"');
+ if(i===1)procChip('SID');
+ if(type==='STAR'||type==='IAC'||i===flightNodes.length-1)procChip('STAR');
+ if(type==='IAC'||i===flightNodes.length-1)procChip('IAC');
+ if(i===flightNodes.length-1&&i&&rw(1))chip('RW '+rways[1],'rw','Pouso','data-zoomrun="1"');
+ if(i&&['fix','radio'].includes(type)){let prev=flightNodes[i-1].key,edge=airwayBetween(prev,key);if(edge)chip(edge[3],'airway','Aerovia','data-locate="'+i+'"')}
+ chip(key,type,({airport:'Aeroporto',radio:'Radioauxílio',fix:'Fixo',manual:'Coordenada'})[type]||type,'data-locate="'+i+'"')
+ });
+ $('chips').innerHTML=html||'<small>Escolha a origem do voo</small>'
+}
+on('leftChip',()=>$('chips').scrollBy({left:-310,behavior:'smooth'}));on('rightChip',()=>$('chips').scrollBy({left:310,behavior:'smooth'}));
+$('chips').onwheel=e=>{e.preventDefault();$('chips').scrollLeft+=e.deltaY||e.deltaX};
+on('editPath',()=>{$('editText').value=textual(flightNodes.map(p=>p.key));$('editMsg').textContent='';$('editor').showModal();$('editText').focus()});
+on('cancelEdit',()=>$('editor').close());
+on('saveEdit',()=>{
+ let tokens;try{tokens=expandAirways($('editText').value)}catch(e){$('editMsg').textContent=e.message;return}let p=[],coords=[];for(let k of tokens){if(k==='DCT')continue;
+ if(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(k)){let a=k.split(',').map(Number);if(Math.abs(a[0])>85||Math.abs(a[1])>180)return $('editMsg').textContent='Coordenada fora dos limites.';k='P'+Date.now().toString(36).toUpperCase()+p.length;coords.push([k,...a])}
+ else if(!Object.hasOwn(A,k)){let a=fixes[k]||brazil.points[k];if(!Array.isArray(a)||!/^[A-Z0-9_]{1,14}$/.test(k))return $('editMsg').textContent='Ponto não encontrado: '+k;coords.push([k,...a])}p.push(k)}
+ if(p.length<2||p.length>400||[p[0],p.at(-1)].some(k=>!Object.hasOwn(A,k)||A[k][7]==='f'))return $('editMsg').textContent='Comece e termine com um aeroporto. Limite de 400 pontos.';
+ loadPoints(coords);if(!valid(p))return;
+ if(p.join(' ')!==flightNodes.map(x=>x.key).join(' ')){
+ let left=chosen('SID')?.codes||[],right=[...(chosen('STAR')?.codes||[]),...(chosen('IAC')?.codes||[])].filter((v,i,a)=>!i||v!==a[i-1]);
+ if(p[0]!==plan[0])resetEnd(0,plan[0]);else if(left.length&&p.slice(1,1+left.length).join(' ')===left.join(' '))p.splice(1,left.length);else if(left.length)delete routeCharts[p[0]+'SID'];
+ if(p.at(-1)!==plan.at(-1))resetEnd(1,plan.at(-1));else if(right.length&&p.slice(-right.length-1,-1).join(' ')===right.join(' '))p.splice(p.length-1-right.length,right.length);else if(right.length){delete routeCharts[p.at(-1)+'STAR'];delete routeCharts[p.at(-1)+'IAC']}
+ plan=p;update()
+ }
+ $('editor').close()
+});
+
+function themeMap(){terrain.setStyle({fillColor:light?'#f4f8fa':'#233649',color:light?'#80adb9':'#607d8e'});water.setStyle({color:light?'#a7d9ec':'#285574'});states.setStyle({color:light?'#bfd0da':'#62748b'});paint()}
+themeMap();
 $('side').hidden=small();window.onresize=()=>{$('side').hidden=small();map.invalidateSize();fit()};update();
 
 document.getElementById('closeAbout').onclick=()=>document.getElementById('info').close();
+function airwayBetween(a,b){
+ let match=airways.filter(x=>(x[5]===a&&x[6]===b&&x[4]!=='B')||(x[5]===b&&x[6]===a&&x[4]!=='F'));
+ return match.find(x=>x[2]===wayMode)||match[0]
+}
+function textual(seq){
+ let tokens=[];
+ seq.forEach((k,i)=>{let e=i&&airwayBetween(seq[i-1],k);if(e)tokens.push(e[3]);tokens.push(k)});
+ return tokens.join(' ')
+}
+function expandAirways(str){
+ let ts=str.toUpperCase().trim().split(/\s+/).filter(x=>x!=='DCT'),out=[];
+ for(let i=0;i<ts.length;i++){
+ let name=ts[i],a=ts[i-1],b=ts[i+1],edges=airways.filter(x=>x[3]===name);
+ if(!a||!b||!edges.length){out.push(name);continue}
+ let queue=[[a]],seen=new Set([a]),found;
+ while(queue.length){
+ let path=queue.shift(),k=path.at(-1);if(k===b){found=path;break}
+ for(let edge of edges){let v=k===edge[5]&&edge[4]!=='B'?edge[6]:k===edge[6]&&edge[4]!=='F'?edge[5]:null;if(v&&!seen.has(v)){seen.add(v);queue.push([...path,v])}}
+ }
+ if(!found)throw Error('Confira a direção e os pontos de '+name+' entre '+a+' e '+b+'.');
+ out.push(...found.slice(1,-1))
+ }
+ return out
+}

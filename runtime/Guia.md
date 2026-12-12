@@ -1,19 +1,19 @@
-# Atlas Flight 1.0 para Windows x64
+# Atlas Flight 1.2 para Windows x64
 
 Aplicativo independente para simulação e estudo. Não use para navegação real. Esta versão não valida obstáculos, combustível, mínimos, altitudes, autorizações, restrições ou vigência das cartas.
 
 ## Instalação
 
-Execute Atlas-Flight-Setup-1.1.0-x64.exe. O instalador é local e não tem certificado de assinatura digital. A instalação padrão usa a pasta Programs do perfil do usuário, com atalhos no menu Iniciar e na área de trabalho. Não exige Node, Python ou conta Atlas. Para remover, use Aplicativos instalados no Windows. A desinstalação mantém os dados do perfil.
+Execute Atlas-Flight-Setup-1.2.0-x64.exe. O instalador é local e não tem certificado de assinatura digital. A instalação padrão usa a pasta Programs do perfil do usuário, com atalhos no menu Iniciar e na área de trabalho. Não exige Node, Python ou conta Atlas. Para remover, use Aplicativos instalados no Windows. A desinstalação mantém os dados do perfil.
 
 ## Primeiro voo
 
-1. Abra Voo. A rota de exemplo liga Guarulhos a Santos Dumont. Selecione um aeroporto pela busca ou pelo mapa e escolha origem, escala ou destino.
-2. Em Rota por texto, experimente SBGR SBBR SBRJ e pressione Aplicar. Você também pode inserir coordenadas decimais como -23.1,-46.2. Ajuste a velocidade em nós. O tempo é estimado sem vento. A animação inferior é uma prévia, separada da telemetria.
-3. Salvar voo guarda os últimos 40 planos em Ferramentas. Exportar plano gera JSON. A importação usa o formato do Atlas Flight. O formato PLN experimental contém trechos diretos e altitude zero. Revise o plano no simulador.
-4. Em Cartas, use Pistas e frequências para ver as informações disponíveis. A seleção de cabeceira é uma preferência visual. As estrelas fixam links. Os 619 registros de 20 aeroportos brasileiros são títulos de uma consulta ao AISWEB, não cópias dos documentos. O título busca o PDF público no portal. O botão Consultar no AISWEB abre a ficha externa. Confirme sempre a publicação no portal.
-5. Use IFR · Alta ou IFR · Baixa no mapa. A base brasileira contém 3.043 trechos superiores e 936 inferiores, emenda de 26/11/2026 do GeoAISWEB. Aproxime para ver fixos e níveis. Clique no triângulo de um fixo ou pesquise seu código. Em Voo, Calcular por aerovias substitui os pontos intermediários da rota. Salve o plano antes de recalcular se quiser conservar as escalas.
-6. Em Voo, SID abre as saídas da origem. STAR e IAC abrem chegadas e aproximações do destino. Filtre por cabeceira ou pesquise por nome. Se o índice local estiver desatualizado, use Atualizar AISWEB. A disponibilidade depende do portal e de conexão. Use Vincular ao voo para associar a carta ao aeroporto e tipo no plano. Salve o voo para recuperar a seleção. A associação não insere pernas do procedimento na rota, nem calcula restrições.
+1. Em Voo, use Trocar e pesquise um aeroporto de origem ou destino. Escolha a cabeceira para ampliar o mapa. A pista ativa é azul na partida e lilás na chegada. Pistas vizinhas ficam em cinza. O botão de enquadrar ao lado da pista repete a aproximação. O botão no canto superior direito do mapa mostra a rota inteira.
+2. Selecione SID na origem e STAR e IAC no destino. Os seletores usam as pistas indicadas nos títulos das cartas. Atualizar procedimentos consulta o AISWEB. Uma troca de pista preserva apenas as opções compatíveis. O livro abre a carta no leitor.
+3. Experimente SBGR 10L, EKOPO 1A, SBRJ 02R, ASALU 1B e RNP A. As linhas coloridas são esquemáticas e usam fixos selecionados das cartas. O mapa não reproduz instruções de voo, curvas, vetores, altitudes, arremetidas ou todas as transições. Conexões entre fases podem ser diretas. Fixos da carta indica uma sequência parcial cadastrada para determinados procedimentos de SBGR, SBSP e SBRJ. Apenas fixo de referência usa o ponto identificado no nome. Somente carta não cria pernas de procedimento. Consulte o PDF.
+4. A faixa rolável usa verde para aeroportos, azul para pistas, rosa para saídas, lilás para chegadas, laranja para aproximações, amarelo para radioauxílios e azul claro para fixos. Clique em um ponto para localizá-lo. Use o lápis para editar a sequência completa. Também é possível digitar uma aerovia entre fixos, por exemplo SBSP NIBRU UZ171 KEVUN SBRJ. Modificar os pontos de um procedimento converte o trecho em manual. Em Editar e salvar plano é possível editar somente o trecho central, salvar ou importar JSON. O formato PLN continua experimental, com trechos diretos e sem restrições.
+5. A base IFR do GeoAISWEB é de 26/11/2026. Calcular por aerovias substitui pontos intermediários e busca uma ligação entre os fixos de referência da saída e chegada. Salve seu voo antes de substituir uma rota manual. Selecione Mapa base para ocultar aerovias.
+6. Em Cartas, use Pistas e frequências ou atualize o índice público do aeroporto. A opção Vincular ao voo usa a pista selecionada na aba Voo quando compatível.
 7. Em Cartas, clique no título público para abrir no leitor interno ou use Abrir PDF ou imagem para documentos locais. Zoom, arrastar, ajustar à largura, girar, PageUp e PageDown controlam a visualização. Esc volta ao mapa. Use Desenhar e depois Concluir. As marcas dos PDFs ficam no perfil local por documento e página. Desfazer remove o último traço. Os arquivos locais são reabertos manualmente em uma nova sessão. Links fixados não armazenam cópias das cartas. A sobreposição de imagens é apenas visual, sem georreferenciamento.
 
 ## Dados e conexões
@@ -42,3 +42,4 @@ Leaflet, Electron e node-simconnect mantêm suas licenças no pacote.
 
 GeoAISWEB — https://geoaisweb.decea.mil.br/ (ICA:vw_aerovia_alta_v2, ICA:vw_aerovia_baixa_v2, ICA:waypoint_aisweb)
 Mozilla PDF.js 6.5.438 — https://mozilla.github.io/pdf.js/ (Apache 2.0, licença incluída no aplicativo)
+
