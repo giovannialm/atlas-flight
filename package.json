@@ -1,0 +1,1 @@
+{"name":"atlas-flight","productName":"Atlas Flight","version":"1.5.0","main":"main.cjs","private":true,"dependencies":{"node-simconnect":"^4.2.1"}}
