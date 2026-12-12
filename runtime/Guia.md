@@ -1,16 +1,24 @@
-# Atlas Flight 1.3 para Windows x64
+# Atlas Flight 1.4 para Windows x64
 
 Aplicativo independente para simulação e estudo. Não use para navegação real. Esta versão não valida obstáculos, combustível, mínimos, altitudes, autorizações, restrições ou vigência das cartas.
 
 ## Instalação
 
-Execute Atlas-Flight-Setup-1.3.0-x64.exe. O instalador é local e não tem certificado de assinatura digital. A instalação padrão usa a pasta Programs do perfil do usuário, com atalhos no menu Iniciar e na área de trabalho. Não exige Node, Python ou conta Atlas. Para remover, use Aplicativos instalados no Windows. A desinstalação mantém os dados do perfil.
+Execute Atlas-Flight-Setup-1.4.0-x64.exe. O instalador é local e não tem certificado de assinatura digital. A instalação padrão usa a pasta Programs do perfil do usuário, com atalhos no menu Iniciar e na área de trabalho. Não exige Node, Python ou conta Atlas. Para remover, use Aplicativos instalados no Windows. A desinstalação mantém os dados do perfil.
 
 ## Mapas e movimento
 
 Em Voo, clique no estilo atual ao lado de Camadas. Carta clara, Carta noturna, Relevo e Só rota funcionam offline. Só rota oculta as referências IFR sem apagar a seleção. As outras bases permitem combinar as camadas de alta e baixa com o estilo escolhido. A roda aproxima o ponto sob o cursor. Marque Reduzir movimento no seletor para transições imediatas.
 
 Relevo usa [Natural Earth](https://www.naturalearthdata.com/) em escala regional. Satélite usa o mosaico histórico Blue Marble da [NASA GIBS](https://worldview.earthdata.nasa.gov/). Ambos perdem detalhe em grandes ampliações. Ruas usa [© colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright). Ruas e Satélite consultam os servidores externos para a área visível.
+
+## Mapa de solo
+
+Clique no aeroporto e em Mapa de solo ou aproxime até o nível 13. A camada acompanha o aeroporto cadastrado mais próximo do centro em até 7,2 km. Amplie até 19. Selecione uma pista, taxiway, pátio, terminal ou hangar. Enquadrar mostra todos os trechos de pista ou taxiway com a mesma referência na área. Trechos sem identificação são individuais. Clique em × para limpar.
+
+SBGR, SBSP, SBRJ e SBGL têm dados de solo incluídos. Para os demais aeroportos o app envia as coordenadas da área ao Overpass ao aproximar, guardando o resultado local por 30 dias. O serviço pode demorar ou falhar. Há eixos de pistas locais para 4.511 aeroportos. Larguras sem dados são ilustrativas. A cobertura e os nomes variam. Não use para táxi ou navegação real.
+
+Dados de solo © [colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright), disponíveis sob [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). A base derivada surfaceData está em resources/app/airfields.js. A ordem dos campos é tipo, identificação, largura, coordenadas, ID, superfície e indicador de área.
 
 ## Primeiro voo
 

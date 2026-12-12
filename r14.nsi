@@ -3,15 +3,15 @@
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
 Name "Atlas Flight"
-OutFile "..\outputs\Atlas-Flight-Setup-1.3.0-x64.exe"
+OutFile "..\outputs\Atlas-Flight-Setup-1.4.0-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\Atlas Flight"
 RequestExecutionLevel user
 SetCompressor /SOLID zlib
 
-VIProductVersion "1.3.0.0"
+VIProductVersion "1.4.0.0"
 VIAddVersionKey "ProductName" "Atlas Flight"
 VIAddVersionKey "FileDescription" "Instalador do Atlas Flight para simulação"
-VIAddVersionKey "FileVersion" "1.3.0"
+VIAddVersionKey "FileVersion" "1.4.0"
 VIAddVersionKey "LegalCopyright" "Atlas Flight • Uso educacional"
 !define MUI_ICON "runtime\resources\app\atlas.ico"
 !define MUI_UNICON "runtime\resources\app\atlas.ico"
@@ -44,7 +44,7 @@ CreateShortCut "$SMPROGRAMS\Atlas Flight.lnk" "$INSTDIR\AtlasFlight.exe"
 CreateShortCut "$DESKTOP\Atlas Flight.lnk" "$INSTDIR\AtlasFlight.exe"
 WriteRegStr HKCU "${REG}" "DisplayName" "Atlas Flight"
 WriteRegStr HKCU "${REG}" "DisplayIcon" "$INSTDIR\AtlasFlight.exe"
-WriteRegStr HKCU "${REG}" "DisplayVersion" "1.3.0"
+WriteRegStr HKCU "${REG}" "DisplayVersion" "1.4.0"
 WriteRegStr HKCU "${REG}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 ${EndIf}
 SectionEnd

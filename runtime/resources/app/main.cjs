@@ -25,6 +25,7 @@ h.on('simObjectData',m=>{if(m.requestID===1)pos(Array.from({length:5},()=>m.data
 const services={vatsim:'https://data.vatsim.net/v3/vatsim-data.json',ivao:'https://api.ivao.aero/v2/tracker/whazzup',sig:'https://aviationweather.gov/api/data/isigmet?format=geojson',radar:'https://api.rainviewer.com/public/weather-maps.json'};
 async function online(k,id=''){
 if(!/^[A-Za-z0-9_-]{0,32}$/.test(id))throw Error('id');
+if(k==='surface')return require('./surface.cjs').load(db,local,id);
 let key=k+id,old=cache.get(key);if(old&&Date.now()-old.t<30000)return old.data;
 let wind='';
 if(k==='wind'){let [x,y]=JSON.parse(db.prepare('select info from airports where code=?').get(id).info);wind='https://api.open-meteo.com/v1/forecast?latitude='+x+'&longitude='+y+'&hourly='+[850,700,500,300,250].flatMap(n=>['wind_speed_'+n+'hPa','wind_direction_'+n+'hPa']).join(',')+'&wind_speed_unit=kn&forecast_hours=1'}
@@ -49,6 +50,6 @@ ipcMain.on('save',(e,k,v)=>{if(typeof v==='string'&&v.length<40000000)local.prep
 ipcMain.handle('chart',(_,k,g,n)=>require('./charts.cjs')(k,g,n));ipcMain.handle('online',(_,k,id)=>online(k,id));ipcMain.on('sim',(_,mode)=>sim(mode));
 session.defaultSession.setPermissionRequestHandler((wc,p,cb)=>cb(false));
 win=new BrowserWindow({width:1450,height:900,minWidth:990,minHeight:680,show:false,backgroundColor:'#111828',icon:path.join(__dirname,'atlas.ico'),autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});
-win.webContents.setUserAgent(win.webContents.getUserAgent()+' AtlasFlight/1.3.0 (Windows desktop flight simulator)');win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\/(aisweb\.decea\.mil\.br|www\.naturalearthdata\.com|ourairports\.com|leafletjs\.com|github\.com|www\.rainviewer\.com|aviationweather\.gov|open-meteo\.com|earthdata\.nasa\.gov|www\.openstreetmap\.org|www\.simbrief\.com)\//.test(url))shell.openExternal(url);return {action:'deny'}});
+win.webContents.setUserAgent(win.webContents.getUserAgent()+' AtlasFlight/1.4.0 (Windows desktop flight simulator)');win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\/(aisweb\.decea\.mil\.br|www\.naturalearthdata\.com|ourairports\.com|leafletjs\.com|github\.com|www\.rainviewer\.com|aviationweather\.gov|open-meteo\.com|earthdata\.nasa\.gov|www\.openstreetmap\.org|www\.simbrief\.com)\//.test(url))shell.openExternal(url);return {action:'deny'}});
 win.webContents.on('will-navigate',e=>e.preventDefault());win.once('ready-to-show',()=>win.show());win.loadFile('index.html')
 });app.on('window-all-closed',()=>{disconnect();app.quit()})
