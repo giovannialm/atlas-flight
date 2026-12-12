@@ -1,0 +1,1 @@
+for(let n of ['vw_aerovia_alta_v2','vw_aerovia_baixa_v2','waypoint_aisweb'])fetch('https://geoaisweb.decea.mil.br/geoserver/ICA/wfs?service=WFS&request=GetFeature&version=1.0.0&typeName=ICA:'+n+'&outputFormat=application/json&srsName=EPSG:4326').then(async r=>{let t=await r.text();require('fs').writeFileSync(n+'.json',t);console.log(n,t.length,t.slice(0,670))})

@@ -1,0 +1,2 @@
+Atlas Flight 1.1.0 - Windows x64
+Extraia Electron 45.7.0 win32-x64 em runtime, mantendo resources/app. Renomeie electron.exe para AtlasFlight.exe. Rode npm ci --ignore-scripts com Node 24 em runtime/resources/app. Os arquivos de PDF.js e a base IFR já estão no pacote. Para gerar novamente os dados execute node geo.cjs e python ifr.py. Crie ../outputs, rode python manifest.py e makensis /V2 release.nsi usando NSIS Unicode.
