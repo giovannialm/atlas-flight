@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 242" width="1200" height="242" role="img" aria-labelledby="title desc">
+<title id="title">Atlas Flight</title>
+<desc id="desc">Planejamento de voo para simuladores. Traçado ilustrativo entre Guarulhos e Santos Dumont.</desc>
+<defs>
+<linearGradient id="night" x2="1" y2=".4"><stop stop-color="#0d1529"/><stop offset=".6" stop-color="#142943"/><stop offset="1" stop-color="#103949"/></linearGradient>
+<linearGradient id="leg"><stop stop-color="#bd9aff"/><stop offset="1" stop-color="#59e7c8"/></linearGradient>
+<pattern id="mesh" width="58" height="58" patternUnits="userSpaceOnUse"><path d="M0 58V0H58" fill="none" stroke="#6fa0ba" opacity=".2"/></pattern>
+<clipPath id="frame"><rect width="1200" height="242" rx="24"/></clipPath>
+<g id="airport" fill="#103247" stroke="#66e6cf"><circle r="11" stroke-width="2"/><circle r="4" fill="#66e6cf"/></g>
+<path id="fix" d="M0-6 6 5H-6Z" stroke="#cfb6ff" fill="#142943" stroke-width="2"/>
+</defs>
+<g clip-path="url(#frame)" font-family="Segoe UI,Arial,sans-serif">
+<path fill="url(#night)" d="M0 0h1200v242H0z"/>
+<path fill="url(#mesh)" d="M0 0h1200v242H0z"/>
+<g stroke="#78b6cc" opacity=".22" fill="none">
+<circle cx="1062" cy="66" r="193"/><circle cx="1062" cy="66" r="143"/><circle cx="1062" cy="66" r="92"/><circle cx="1062" cy="66" r="53" stroke-dasharray="3 6"/>
+<path d="M790 66H1200M1062 0V242M633 0l225 242M730 250 989 0M624 242 838 0M794 242 1130 0M734 0l128 242M821 0l359 220M653 73l511 144"/>
+</g>
+<g transform="translate(58 55) scale(3.25)"><path fill="#b89bff" d="M2 27 16 3l14 24-14-8z"/><path fill="#60d8d1" d="m10 29 6-6 6 6-6-2z"/></g>
+<text x="189" y="130" font-size="66" font-weight="700" letter-spacing="4" fill="#f5f9ff">ATLAS<tspan font-weight="300" fill="#a1b9d2"> FLIGHT</tspan></text>
+<text x="70" y="189" fill="#c2d6e7" font-size="24" letter-spacing=".45">Planejamento de voo para simuladores</text>
+<path d="M683 173 779 141 890 125 1062 66" fill="none" stroke="url(#leg)" stroke-width="4"/>
+<use href="#airport" x="683" y="173"/><use href="#airport" x="1062" y="66"/><use href="#fix" x="779" y="141"/><use href="#fix" x="890" y="125"/>
+<g fill="#a0f7e5" font-size="19" font-weight="700" letter-spacing="2"><text x="655" y="213">SBGR</text><text x="1086" y="73">SBRJ</text></g>
+<path transform="translate(960 101) rotate(-19)" fill="#f2f8ff" stroke="#12304a" stroke-width="2" d="M25 0Q23-4 9-4L-4-23H-10L-5-4-17-3-22-10H-26L-23 0-26 10H-22L-17 3-5 4-10 23H-4L9 4Q23 4 25 0Z"/>
+</g></svg>
