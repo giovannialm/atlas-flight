@@ -82,6 +82,14 @@ function render(){
  status();schedulePaint()
 }
 $('stage').insertAdjacentHTML('beforeend','<div id="hud23"></div>')
+function floorInfo(p){
+ let result=null
+ for(const r of net?.run||[]){
+  const delta=G.nearest(p,r.a,r.b).d-r.w
+  if(!result||delta<result.delta)result={r,delta}
+ }
+ return result
+}
 function status(){
  if(!active()||!$('tele23'))return
  const ok=!!current()
@@ -96,6 +104,17 @@ function status(){
  msg='SIM  ·  '+Math.round(live.speed)+' kt'+(a?a.d>40?'  ·  Fora da rota':'  ·  '+metersText(path.length-a.done)+' restantes':'')
  if(following&&Date.now()-lastFollow>1250){lastFollow=Date.now();moveView(live.p,17.5,400)}
  }
+ if(path?.steps?.length&&(demo||ok)){
+  const offset=demo?meters:G.progress(path,live.p)?.done
+  if(Number.isFinite(offset)){
+   let remain=0
+   const i=path.steps.findIndex(step=>(remain+=step.len)>offset)
+   if(i>=0)msg+=' · '+path.steps[i].name+(path.steps[i+1]?' → '+path.steps[i+1].name+' em '+metersText(remain-offset):' · destino')
+  }
+ }
+ const info=ok&&floorInfo(live.p)
+ if(info&&info.delta<75)msg+=' · '+(info.delta<=0?'Sobre pista ':'Pista próxima ')+info.r.name+(info.delta>0?' · '+metersText(info.delta):'')
+ $('hud23').style.borderColor=info&&info.delta<75?'#efb556':''
  $('hud23').textContent=(net?.area?'ESTUDO LOCAL · ':'')+msg+'   |   © OpenStreetMap'
 }
 function draw(g,z,w,h){
@@ -117,6 +136,13 @@ function draw(g,z,w,h){
  if(!force&&hits.some(b=>Math.abs(b.x-x)<b.r+r+2&&Math.abs(b.y-y)<24))return
  g.fillStyle=color;g.strokeStyle='#fff';g.lineWidth=1;g.beginPath();g.roundRect(x-r,y-10,2*r,20,7);g.fill();g.stroke()
  g.fillStyle='white';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y);hits.push({x,y,r,o})
+ }
+ if(z>=15&&current()){
+  const info=floorInfo(live.p)
+  if(info?.delta<75){
+   const a=project(info.r.a),b=project(info.r.b)
+   g.save();g.globalAlpha=.88;g.strokeStyle='#ffb249';g.lineWidth=5;g.setLineDash([10,6]);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();g.restore()
+  }
  }
  ends.forEach((o,i)=>badge(o,i?'B':'A',i?'#8c4706':'#006e66',true))
  if(z>=15.5){

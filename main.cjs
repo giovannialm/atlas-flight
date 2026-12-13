@@ -3,15 +3,17 @@ const {app,BrowserWindow,ipcMain,shell,session}=require('electron'),fs=require('
 
 app.setName('Atlas Flight')
 app.setAppUserModelId('Atlas.Flight')
+let services21
 let win,db,local,connection,generation=0,cache=new Map();
 function send(k,v){if(win&&!win.isDestroyed())win.webContents.send(k,v)}
 function disconnect(){generation++;connection?.close();connection=null}
 async function get(u,ms=13000){let r=await fetch(u,{redirect:'error',headers:{'User-Agent':'AtlasFlight/1.0 personal desktop'},signal:AbortSignal.timeout(ms)});if(!r.ok)throw Error('HTTP '+r.status);return r.status===204?[]:r.json()}
 async function sim(mode){
 disconnect();let gen=generation;if(!mode)return;
-let status=m=>{if(gen===generation)send('status',m)},pos=a=>{if(gen===generation&&a.every(Number.isFinite)&&Math.abs(a[0])<=90&&Math.abs(a[1])<=180)send('pos',a)};
+let status=m=>{if(gen===generation)send('status',m)},pos=a=>{if(gen===generation&&a.every(Number.isFinite)&&Math.abs(a[0])<=90&&Math.abs(a[1])<=180){services21?.sample(a);send('pos',a)}};
 status('Conectando…');
 try{
+if(mode==='udp'){connection=require('./xplane21.cjs').connect(pos,status);return}
 if(mode==='xp'){
 const base='http://127.0.0.1:8086/api/v1/datarefs',names=['latitude','longitude','psi','elevation','groundspeed'].map(n=>'sim/flightmodel/position/'+n),refs=(await get(base+'?'+names.map(n=>'filter[name]='+n).join('&'),3000)).data,ids=names.map(n=>refs.find(r=>r.name===n).id);
 while(gen===generation){let a=await Promise.all(ids.map(async id=>(await get(base+'/'+Number(id)+'/value',2500)).data));a[3]*=3.28084;a[4]*=1.943844;pos(a);await new Promise(r=>setTimeout(r,950))}
@@ -57,7 +59,7 @@ if(k==='air')result=Object.fromEntries(db.prepare('select code,info from airport
 if(k==='radio')result=db.prepare('select * from radio').all().map(r=>[r.id,r.lat,r.lon,...JSON.parse(r.info)]);
 if(k==='procedures26'&&typeof id==='string'&&/^[A-Z0-9]{4}$/.test(id)){
  const rec=db.prepare('select info from airports where code=?').get(id)
- if(rec)result=require('./xp26.cjs').read(id,JSON.parse(rec.info).slice(0,2),JSON.parse(local.prepare('select v from prefs where k=?').get('base28')?.v||'null'))
+ if(rec)result=require('./xp26.cjs').read(id,JSON.parse(rec.info).slice(0,2),'auto')
 }
 if(k==='airport')result=db.prepare('select * from airports where code=?').get(id)||null;
 if(k==='prefs')result=local.prepare('select v from prefs where k=?').get(id)?.v||null;
@@ -69,9 +71,9 @@ ipcMain.on('display28',(e,id)=>{
  if(target){win.unmaximize();win.setBounds(target.workArea)}
 })
 ipcMain.on('save',(e,k,v)=>{if(typeof v==='string'&&v.length<40000000)local.prepare('insert or replace into prefs values(?,?)').run(k,v)});
-ipcMain.handle('chart',(_,k,g,n)=>(/^(K|PA|PH|PG|TJ|TI)/.test(k)?require('./faa.cjs'):require('./charts.cjs'))(k,g,n));ipcMain.handle('online',(_,k,id)=>online(k,id));ipcMain.on('sim',(_,mode)=>sim(mode));
+ipcMain.handle('chart',(_,k,g,n)=>(/^(K|PA|PH|PG|TJ|TI)/.test(k)?require('./faa.cjs'):require('./charts.cjs'))(k,g,n));require('./airac32.cjs').install(ipcMain,local);ipcMain.handle('online',(_,k,id)=>online(k,id));ipcMain.on('sim',(_,mode)=>sim(mode));
 session.defaultSession.setPermissionRequestHandler((wc,p,cb)=>cb(false));
 win=new BrowserWindow({width:1450,height:900,minWidth:990,minHeight:680,show:false,backgroundColor:'#111828',icon:path.join(__dirname,'atlas.ico'),autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});
-win.webContents.setUserAgent(win.webContents.getUserAgent()+' AtlasFlight/2.0.0 (Windows desktop flight simulator)');win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\/(aisweb\.decea\.mil\.br|www\.naturalearthdata\.com|ourairports\.com|leafletjs\.com|github\.com|www\.rainviewer\.com|aviationweather\.gov|open-meteo\.com|earthdata\.nasa\.gov|www\.openstreetmap\.org|www\.simbrief\.com)\//.test(url))shell.openExternal(url);return {action:'deny'}});
-win.webContents.on('will-navigate',e=>e.preventDefault());win.once('ready-to-show',()=>win.show());require('./updater.cjs').register({app,ipcMain,win});win.loadFile('index.html')
+win.webContents.setUserAgent(win.webContents.getUserAgent()+' AtlasFlight/2.1.0 (Windows desktop flight simulator)');win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\/(aisweb\.decea\.mil\.br|www\.naturalearthdata\.com|ourairports\.com|leafletjs\.com|github\.com|www\.rainviewer\.com|aviationweather\.gov|open-meteo\.com|earthdata\.nasa\.gov|www\.openstreetmap\.org|www\.simbrief\.com)\//.test(url))shell.openExternal(url);return {action:'deny'}});
+win.webContents.on('will-navigate',e=>e.preventDefault());win.once('ready-to-show',()=>win.show());services21=require('./local21.cjs').install({ipcMain,app,local,db});require('./updater.cjs').register({app,ipcMain,win});win.loadFile('index.html')
 });app.on('window-all-closed',()=>{disconnect();app.quit()})

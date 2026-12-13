@@ -1,4 +1,21 @@
-# Atlas Flight 2.0.0 · Guia do Windows x64
+# Atlas Flight 2.1.0 · Guia do Windows x64
+
+## Cartas por localidade
+
+Na aba **Cartas**, filtre as localidades por tipo e escolha o código ICAO. O índice público do [AISWEB](https://aisweb.decea.mil.br/?i=cartas) inclui 222 localidades. Os totais se sobrepõem porque uma localidade pode oferecer várias categorias.
+
+| Tipo | Localidades | Cartas |
+| --- | ---: | ---: |
+| Aproximação (IAC) | 177 | 692 |
+| Saída (SID) | 140 | 484 |
+| Chegada (STAR) | 35 | 130 |
+| Aproximação visual (VAC) | 116 | 125 |
+| Aeródromo (ADC) | 136 | 136 |
+| Estacionamento (PDC) | 73 | 114 |
+
+O índice fica disponível localmente. A primeira abertura do PDF exige conexão com o AISWEB. A existência da carta não garante um traçado automático, uma pista georreferenciada ou um mapa de táxi. As aproximações sem pista associada podem ser consultadas como documentos. Os detalhes de solo permanecem independentes, com 135 localidades incluídas e consulta complementar ao OpenStreetMap.
+
+O indicador AIRAC Geo acompanha a base pública de fixos e aerovias. Verifique a revisão de cada carta separadamente. O aplicativo pode consultar procedimentos de uma instalação local do X-Plane. Os arquivos do simulador não acompanham o instalador. **Uso exclusivo em simulação.**
 
 Esta versão reúne o planejamento de voo, as cartas e o acompanhamento do simulador no novo mapa do Atlas para Windows x64.
 
@@ -12,7 +29,7 @@ Esta versão reúne o planejamento de voo, as cartas e o acompanhamento do simul
 
 ### Instalação
 
-Feche o Atlas, salve uma cópia dos planos importantes e execute **Atlas-Flight-Setup-2.0.0-x64.exe**. O instalador atualiza o canal estável. A edição Preview mantém seu próprio perfil e não recebe esta atualização automaticamente. O instalador não possui assinatura digital.
+Feche o Atlas, salve uma cópia dos planos importantes e execute **Atlas-Flight-Setup-2.1.0-x64.exe**. O instalador atualiza o canal estável. A edição Preview mantém seu próprio perfil e não recebe esta atualização automaticamente. O instalador não possui assinatura digital.
 
 ### Limites conhecidos
 

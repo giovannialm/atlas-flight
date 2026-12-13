@@ -19,7 +19,26 @@
 > [!WARNING]
 > **Uso exclusivo em simulação e estudo.** As rotas são esquemáticas. Cartas, pistas e dados de solo podem estar incompletos ou desatualizados. Não use o Atlas para navegação ou operações reais.
 
-## Atlas Flight 2.0.0
+## Atlas Flight 2.1.0
+
+## Cartas por localidade
+
+Na aba **Cartas**, filtre as localidades por tipo e escolha o código ICAO. O índice público do [AISWEB](https://aisweb.decea.mil.br/?i=cartas) inclui 222 localidades. Os totais se sobrepõem porque uma localidade pode oferecer várias categorias.
+
+| Tipo | Localidades | Cartas |
+| --- | ---: | ---: |
+| Aproximação (IAC) | 177 | 692 |
+| Saída (SID) | 140 | 484 |
+| Chegada (STAR) | 35 | 130 |
+| Aproximação visual (VAC) | 116 | 125 |
+| Aeródromo (ADC) | 136 | 136 |
+| Estacionamento (PDC) | 73 | 114 |
+
+O índice fica disponível localmente. A primeira abertura do PDF exige conexão com o AISWEB. A existência da carta não garante um traçado automático, uma pista georreferenciada ou um mapa de táxi. As aproximações sem pista associada podem ser consultadas como documentos. Os detalhes de solo permanecem independentes, com 135 localidades incluídas e consulta complementar ao OpenStreetMap.
+
+O indicador AIRAC Geo acompanha a base pública de fixos e aerovias. Verifique a revisão de cada carta separadamente. O aplicativo pode consultar procedimentos de uma instalação local do X-Plane. Os arquivos do simulador não acompanham o instalador. **Uso exclusivo em simulação.**
+
+Das 692 cartas IAC, 684 têm uma pista associada no seletor e oito abrem como documento. No teste sem o X-Plane, 275 apresentaram pelo menos um fixo na primeira pista compatível. Essa contagem não comprova o traçado integral.
 
 Esta versão reúne o planejamento de voo, as cartas e o acompanhamento do simulador no novo mapa do Atlas para Windows x64.
 
@@ -39,15 +58,15 @@ Esta versão reúne o planejamento de voo, as cartas e o acompanhamento do simul
 2. Baixe o instalador com nome `Atlas-Flight-Setup-…-x64.exe`. Os arquivos *Source code* são destinados a desenvolvedores.
 3. Feche o Atlas, execute o instalador e abra **Atlas Flight** pelo menu Iniciar.
 
-O instalador inclui os componentes necessários. Você não precisa instalar Python ou Node.js para usar o aplicativo. A versão 2.0.0 não possui assinatura digital. Consulte as [notas da versão](https://github.com/giovannialm/atlas-flight/releases/tag/v2.0.0) para conferir o SHA-256 do instalador.
+O instalador inclui os componentes necessários. Você não precisa instalar Python ou Node.js para usar o aplicativo. A versão 2.1.0 não possui assinatura digital. Consulte as [notas da versão](https://github.com/giovannialm/atlas-flight/releases/tag/v2.1.0) para conferir o SHA-256 do instalador.
 
 <details>
 <summary>Como conferir o arquivo no PowerShell</summary>
 
-Abra o PowerShell na pasta em que salvou o instalador e execute o comando abaixo para a versão 2.0.0.
+Abra o PowerShell na pasta em que salvou o instalador e execute o comando abaixo para a versão 2.1.0.
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\Atlas-Flight-Setup-2.0.0-x64.exe"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\Atlas-Flight-Setup-2.1.0-x64.exe"
 ~~~
 
 Compare o valor de `Hash` com o SHA-256 publicado na mesma versão. Se houver diferença, descarte o arquivo. Essa conferência verifica a integridade do download e não substitui a assinatura digital.
@@ -152,7 +171,7 @@ Com o ambiente preparado e o NSIS Unicode disponível no PATH, execute na raiz d
 ~~~powershell
 New-Item -ItemType Directory -Force -Path ..\outputs
 python manifest.py
-makensis /V2 r20.nsi
+makensis /V2 r21.nsi
 ~~~
 
 O instalador será criado em `..\outputs`. As tags históricas têm estruturas próprias. Ao trabalhar com uma delas, consulte as instruções incluídas naquela versão.
@@ -168,7 +187,7 @@ O instalador será criado em `..\outputs`. As tags históricas têm estruturas p
 | [main.cjs](main.cjs) e [preload.cjs](preload.cjs) | Janela do Electron, acesso ao banco e comunicação com serviços |
 | [charts.cjs](charts.cjs) e [surface.cjs](surface.cjs) | Consulta de cartas e dados de solo |
 | [airfields.js](airfields.js) e [ifr.js](ifr.js) | Dados aeroportuários e aerovias incluídas |
-| [preparar.py](preparar.py), [manifest.py](manifest.py) e [r20.nsi](r20.nsi) | Preparação dos arquivos e empacotamento para Windows |
+| [preparar.py](preparar.py), [manifest.py](manifest.py) e [r21.nsi](r21.nsi) | Preparação dos arquivos e empacotamento para Windows |
 
 </details>
 

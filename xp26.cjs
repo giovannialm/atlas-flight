@@ -28,7 +28,7 @@ function init(mode){
       index.get(key).push({p,owner:a[i+1],nav})
      }
     }
-    return {dir,index,cycle,stations}
+    return {dir,index,cycle,stations,stamp:fs.statSync(path.join(dir,'earth_fix.dat')).mtimeMs}
    }catch{}
   }
  }
@@ -46,12 +46,13 @@ function parse(k,rows,{index,cycle,stations=[]},center){
   const score=o=>(o.owner===k?0:o.owner==='ENRT'?10:30)+(o.nav===nav?0:50)+distance(o.p,ref)
   return (index.get(region+':'+id)||[]).filter(o=>distance(o.p,center)<12).sort((a,b)=>score(a)-score(b))[0]?.p
  }
- const groups=new Map(),thresholds={}
+ const groups=new Map(),thresholds={},elevations={}
  for(const row of rows){
   const [type,text]=row.split(':')
   if(!text)continue
   if(type==='RWY'){
    const m=text.match(/^RW(\d\d[LRC]?)\s*,.*;([NS])(\d\d)(\d\d)(\d{4}),([EW])(\d{3})(\d\d)(\d{4})/)
+   if(m&&/^[-+]?\d+$/.test(text.split(",")[3]?.trim()))elevations[m[1]]=Number(text.split(",")[3])
    if(m)thresholds[m[1]]=[2,6].map(i=>('SW'.includes(m[i])?-1:1)*(+m[i+1]+m[i+2]/60+m[i+3]/360000))
    continue
   }
@@ -81,18 +82,25 @@ function parse(k,rows,{index,cycle,stations=[]},center){
     const legs=dep?[...middle,...(trans?.legs||[])]:[...(trans?.legs||[]),...middle]
     const points=[],codes=[],ops=[],limits=[]
     let partial=false,ref=center
-    let missed=false
-    for(const a of legs){
+    let missed=false,missedFrom=null,missedLegs=[]
+    for(const [legIndex,a] of legs.entries()){
      if(final&&(/^RW\d/.test(a.fix)||a.flag[2]==='M'))missed=true
      const hold=['HM','HF','HA'].includes(a.leg)
-     if(missed&&!hold)continue
-     const p=resolve(a.fix,a.region,a.nav,ref)
+     const threshold=final&&/^RW\d/.test(a.fix)
+     const p=threshold?thresholds[a.fix.slice(2)]:resolve(a.fix,a.region,a.nav,ref)
+     if(missed){
+      if(threshold){missedFrom=p;ref=p||ref;continue}
+      if(!missedFrom&&!missedLegs.length)missedFrom=points.at(-1)
+      missedLegs.push({...a,kind:a.leg,id:a.fix,p,missed:true,variation})
+      if(p)ref=p
+      continue
+     }
      const special=!['IF','TF','DF','CF'].includes(a.leg)
      if(!missed&&(special||!p))partial=true
      const prev=codes.length-1
      if(!missed&&p&&codes.at(-1)!==a.fix){codes.push(a.fix);limits.push(a.constraint);points.push(p);ref=p}
      if(special||!p){
-      ops.push({kind:a.leg,turn:a.turn,course:a.course,alt:a.alt,extent:a.extent,origin:a.origin,radius:a.radius,
+      ops.push({kind:a.leg,nextTurn:legs[legIndex+1]?.turn,nextKind:legs[legIndex+1]?.leg,turn:a.turn,course:a.course,alt:a.alt,extent:a.extent,origin:a.origin,radius:a.radius,
        prev,at:codes.length-1,p,id:a.fix,missed,variation})
      }
      if(final&&a.flag[3]==='M')missed=true
@@ -100,7 +108,7 @@ function parse(k,rows,{index,cycle,stations=[]},center){
     if(!codes.length)continue
     const type=final?({I:'ILS',L:'LOC',R:'RNP',D:'VOR/DME',V:'VOR',N:'NDB',P:'GPS',X:'LDA',S:'VOR'}[match[1]]||match[1]):''
     const label=(final?type+' '+match[3].replace(/^-/,'')+' '+target:id)+(trans?' via '+trans.via:'')
-    options.push({g,target,label,codes,points,ops,limits,partial,n:['XP',k,g,id,target,trans?.via||''].join(':')})
+    options.push({g,target,label,codes,points,ops,limits,missedFrom,missedLegs,missedElevation:elevations[target],partial,n:['XP',k,g,id,target,trans?.via||''].join(':')})
    }
   }
  }
@@ -115,4 +123,11 @@ function read(k,center,mode){
  }catch{}
  return null
 }
-module.exports={read,parse}
+function status(mode){
+ if(mode==='off')return {off:true}
+ try{if(source?.dir&&fs.statSync(path.join(source.dir,'earth_fix.dat')).mtimeMs!==source.stamp)source=null}catch{source=null}
+ if(!source?.dir)source=null
+ if(!source||source.mode!==mode)source={...init(mode),mode}
+ return {cycle:source.cycle||null}
+}
+module.exports={read,parse,status}

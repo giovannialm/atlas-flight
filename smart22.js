@@ -70,13 +70,19 @@ const Smart22=(()=>{
   if(i!==-1)recent.splice(i,1)
   recent.unshift({k,g,n});recent.splice(15);save('recent22',recent)
  }
- function ready(page){
+ async function ready(page){
   if(!active||viewer.hidden)return
   const first=!pageReady
   pageReady=true;active.page=page;geo=null;geoMsg='Sem referência geográfica'
   try{
    const manual=prefs(key())
    geo=manual?ChartGeo.model(manual,'Manual'):ChartGeo.auto(page?geoPages[pg-1]:null,page)
+   if(!geo&&active.k==='SBRJ'&&active.n==='RNP A RWY 02R'&&pg===2&&page){
+    const words=(await page.getTextContent()).items.map(t=>t.str).join(' ')
+    if(active?.k==='SBRJ'&&pg===2&&['RJ114','RJ112','RJ118','RJ113'].every(k=>words.includes(k))){
+     geo=ChartGeo.model([[241/453,308/680,...brazil.points.RJ114],[261/453,437/680,...brazil.points.RJ112],[124/453,139/680,...brazil.points.RJ118]],'SBRJ · ajuste aproximado')
+    }
+   }
    if(geo&&(proc?.g==='ADC'||proc?.g==='AGMC')&&!geo.contains(geo.screen(loc(proc.k)))){geo=null;geoMsg='Referência fora do aeroporto'}
    if(geo)geoMsg=geo.source+' · Aproximada'
   }catch{geoMsg='Referência incompatível'}
@@ -103,6 +109,8 @@ const Smart22=(()=>{
   })
  }
  async function fetchPDF(t){
+  const packet=await desktop.local21?.('paper',t.id).catch(()=>null)
+  if(packet?.length&&active===t){t.bytes=Uint8Array.from(packet);bar();return t.bytes.slice()}
   const saved=await disk(t,'get').catch(()=>null)
   if(saved&&active===t){t.bytes=saved.bytes;t.saved=saved.date;bar();return saved.bytes.slice()}
   if(t.bytes)return t.bytes.slice()
@@ -201,35 +209,72 @@ const Smart22=(()=>{
  }
  click('mark',()=>tool(true));on('ink',()=>tool(false))
  function clearOverlay(){
-  if(aligned){aligned.node.remove();aligned=null}
+  if(aligned){aligned.node.remove();aligned=null;schedulePaint()}
   el('mapctl').hidden=true
  }
- function drawOverlay(){
+ window.SmartMap29={visible:()=>!!aligned&&(!active20||!gpu.getPitch()),draw(g){
+  if(!aligned||tab==='taxi23'||active20&&gpu.getPitch()>0)return
+  const [a,b,c]=aligned.points.map(p=>project(p)),node=aligned.node
+  g.save();g.globalAlpha=+el('opacity').value/100
+  g.transform((b.x-a.x)/node.width,(b.y-a.y)/node.width,(c.x-a.x)/node.height,(c.y-a.y)/node.height,a.x,a.y)
+  if(aligned.clip){g.beginPath();g.rect(0,node.height*.235,node.width,node.height*.42);g.clip()}
+  g.drawImage(aligned.ink||node,0,0);g.restore()
+  if(sim&&Date.now()-sim.time<7000){
+   const p=project(sim.pos);g.save();g.translate(p.x,p.y);g.rotate((sim.h-90-(active20?gpu.getBearing():0))*Math.PI/180)
+   g.font='bold 30px Segoe UI Symbol';g.textAlign='center';g.textBaseline='middle';g.strokeStyle='#102437';g.lineWidth=4;g.strokeText('✈',0,0);g.fillStyle='#52ffd1';g.fillText('✈',0,0);g.restore()
+  }
+ }}
+ function drawOverlay(){schedulePaint()}
+ $('cropDeck').onclick=()=>{if(!aligned)return;aligned.clip=!aligned.clip;$('cropDeck').textContent=aligned.clip?'Página inteira':'Recorte';schedulePaint()}
+ $('inkDeck').onclick=()=>{
   if(!aligned)return
-  const [a,b,c]=aligned.points.map(p=>map.latLngToLayerPoint(p)),node=aligned.node
-  node.style.transform='matrix('+[(b.x-a.x)/node.width,(b.y-a.y)/node.width,(c.x-a.x)/node.height,(c.y-a.y)/node.height,a.x,a.y].join(',')+')'
+  if(aligned.ink)aligned.ink=null
+  else{
+   const c=document.createElement('canvas'),n=aligned.node
+   c.width=n.width;c.height=n.height
+   const ctx=c.getContext('2d');ctx.drawImage(n,0,0)
+   const im=ctx.getImageData(0,0,c.width,c.height),d=im.data
+   for(let i=0;i<d.length;i+=4){
+    const contrast=aligned.dark?Math.max(d[i],d[i+1],d[i+2]):255-Math.min(d[i],d[i+1],d[i+2])
+    d[i+3]*=Math.min(1,contrast/85)
+    if(!aligned.dark&&!light&&contrast>150&&Math.max(d[i],d[i+1],d[i+2])<100)d[i]=d[i+1]=d[i+2]=235
+   }
+   ctx.putImageData(im,0,0);aligned.ink=c
+  }
+  $('inkDeck').textContent=aligned.ink?'Restaurar':'Fundo';schedulePaint()
  }
- map.on('zoom moveend viewreset resize',drawOverlay)
  click('remove',clearOverlay)
- el('opacity').oninput=()=>{if(aligned)aligned.node.style.opacity=el('opacity').value/100}
- on('overlay',()=>{
+ el('opacity').value=prefs('chartOpacity21')??62;el('opacity').onchange=()=>save('chartOpacity21',+el('opacity').value)
+ el('opacity').oninput=()=>{el('percent').textContent=el('opacity').value+'%';schedulePaint()}
+ on('overlay',async()=>{
   if(!geo||!pageReady)return
   const img=$('doc').firstElementChild;if(!img)return
   const node=document.createElement('canvas')
-  const ratio=Math.min(1.8,4096/Math.max(img.width,img.height))
-  node.width=Math.round(img.width*ratio);node.height=Math.round(img.height*ratio)
-  const ctx=node.getContext('2d');if(night)ctx.filter='invert(1) hue-rotate(180deg) contrast(.9)'
-  ctx.drawImage(img,0,0,node.width,node.height);ctx.filter='none';ctx.drawImage($('pen'),0,0,node.width,node.height)
+  const page=active.page,ref=geo,angle=turn,mode=night
+  const ctx=node.getContext('2d')
+  if(page?.render){
+   const rotation=(page.rotate+angle)%360,base=page.getViewport({scale:1,rotation})
+   const viewport=page.getViewport({scale:3600/Math.max(base.width,base.height),rotation})
+   node.width=Math.ceil(viewport.width);node.height=Math.ceil(viewport.height)
+   $('overlay').disabled=true
+   try{
+    await page.render({canvas:node,canvasContext:ctx,viewport,annotationMode:engine.AnnotationMode.DISABLE}).promise
+   }catch{notify('Não foi possível renderizar a carta.');return}
+   finally{$('overlay').disabled=false}
+   if(viewer.hidden||active?.page!==page||geo!==ref||turn!==angle||night!==mode)return
+  }else{node.width=img.width;node.height=img.height;ctx.drawImage(img,0,0)}
+  if(night){ctx.filter='invert(1) hue-rotate(180deg) contrast(.9)';ctx.drawImage(node,0,0)}
+  ctx.filter='none';ctx.drawImage($('pen'),0,0,node.width,node.height)
   const points=[[0,0],[1,0],[0,1],[1,1]].map(p=>geo.geo(spin(...p,(360-turn)%360)))
-  if(active20)$('engine20').click()
+  if(tab!=='flight')swap('flight');if(active20&&gpu.getPitch())gpu.jumpTo({pitch:0})
   clearOverlay();hideReader()
   node.style.cssText='position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;opacity:'+el('opacity').value/100
   if(!map.getPane('paper22')){let layer=map.createPane('paper22');layer.style.zIndex=435;layer.style.pointerEvents='none'}
-  map.getPane('paper22').append(node)
-  aligned={node,points};el('mapctl').hidden=false;el('mapname').textContent='Carta · '+active.title
-  map.fitBounds(points,{padding:[55,85],animate:false,maxZoom:17});drawOverlay()
+  el('percent').textContent=el('opacity').value+'%'
+  aligned={node,points,dark:night};$('inkDeck').textContent='Fundo';$('cropDeck').hidden=turn!==0||active.g!=='IAC';$('cropDeck').textContent='Recorte';el('mapctl').hidden=false;el('mapname').textContent='Carta · '+active.title
+  boundsView(points,{padding:[55,85],animate:false,maxZoom:17});drawOverlay()
  })
- setInterval(()=>{if(!viewer.hidden)drawAircraft()},1500)
- return {begin,retain,restore,ready,controls,bar,shelf,refresh,fetchPDF,stop,clearOverlay,marker:()=>marker,sim:(x,y,h)=>{sim=Number.isFinite(x+y+h)?{pos:[x,y],h,time:Date.now()}:null;drawAircraft()},hide:()=>{retain();stop();pageReady=false;el('dot').hidden=true},reset:()=>{stop();pageReady=false;geo=null;geoMsg='Carregando…';controls()}}
+ setInterval(()=>{if(!viewer.hidden)drawAircraft();if(aligned&&sim&&Date.now()-sim.time>7000){sim=null;schedulePaint()}},1500)
+ return {begin,retain,restore,ready,controls,bar,shelf,refresh,fetchPDF,stop,clearOverlay,marker:()=>marker,sim:(x,y,h)=>{if(aligned)schedulePaint();sim=Number.isFinite(x+y+h)?{pos:[x,y],h,time:Date.now()}:null;drawAircraft()},hide:()=>{retain();stop();pageReady=false;el('dot').hidden=true},reset:()=>{stop();pageReady=false;geo=null;geoMsg='Carregando…';controls()}}
 })()
 

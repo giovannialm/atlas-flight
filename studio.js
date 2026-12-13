@@ -68,6 +68,15 @@ function base(){
  sources[k]={type:'raster',tiles:[url],tileSize,maxzoom}
  ls.push({id:k,type:'raster',source:k,layout:{visibility:'none'}})
  }
+ ls.push({id:'city29',source:'road',type:'raster',minzoom:7,paint:{'raster-fade-duration':180}})
+ const localLayout={visibility:'none'}
+ src('region21',[feature({type:'Polygon',coordinates:[[[-76,-36],[-30,-36],[-30,7],[-76,7],[-76,-36]]]},{water:1}),...region21.land.map(coordinates=>feature({type:'Polygon',coordinates},{water:0}))])
+ ls.push({id:'region21',type:'fill',source:'region21',minzoom:4,layout:localLayout,paint:{'fill-color':['case',['==',['get','water'],1],'#0c2034','#203b48']}})
+ for(const [id,tone,zv,width] of [['water','#3882a4',5,1.1],['coastline','#60a7ac',5,1],['railroads','#9faab4',7,.85],['roads','#b49c78',6,1.1]]){
+  const key=id+'21'
+  src(key,region21[id].map(c=>line(c,{})))
+  ls.push({id:key,type:'line',source:key,minzoom:zv,layout:{visibility:'none'},paint:{'line-color':tone,'line-width':['interpolate',['linear'],['zoom'],5,.38,10,width,15,width*2.4],'line-opacity':.77,...(id==='railroads'?{'line-dasharray':[4,4]}:{})}})
+ }
  src('ifr',airways.map(([a,b,m])=>line([ll(a),ll(b)],{m})))
  ls.push({id:'ifr',type:'line',source:'ifr',minzoom:4,maxzoom:12,paint:{'line-width':1.25,'line-color':'#4d8da1'}})
  src('legs',[])
@@ -78,6 +87,7 @@ function syncStyle(){
  if(!gpu||!loaded)return
  for(const id of ['ifr','halo','legs'])if(gpu.getLayer(id))gpu.setLayoutProperty(id,'visibility',tab==='taxi23'?'none':'visible')
  const m=themes[styleId]
+ for(const id of ['region21','water21','coastline21','railroads21','roads21'])if(gpu.getLayer(id))gpu.setLayoutProperty(id,'visibility',styleId==='local21'&&(!['water21'].includes(id)||layers[2])?'visible':'none')
  if(lastTheme!==styleId){
  gpu.setPaintProperty('sea','background-color',m.sea)
  gpu.setPaintProperty('land','fill-color',m.land)
@@ -85,9 +95,12 @@ function syncStyle(){
  for(let id of ['road','sat','relief'])gpu.setLayoutProperty(id,'visibility',styleId===id?'visible':'none')
  gpu.setPaintProperty('halo','line-color',light?'#ffffff':'#172237')
  gpu.setPaintProperty('ifr','line-color',light?'#387a92':'#6db3c3')
+ gpu.setLayoutProperty('city29','visibility',['day','night'].includes(styleId)?'visible':'none')
+ gpu.setPaintProperty('city29','raster-saturation',-.65)
+ gpu.setPaintProperty('city29','raster-brightness-max',styleId==='night'?.32:1)
  lastTheme=styleId
  }
- gpu.setLayoutProperty('water','visibility',layers[2]&&styleId!=='focus'?'visible':'none')
+ gpu.setLayoutProperty('water','visibility',layers[2]&&styleId!=='local21'&&styleId!=='focus'?'visible':'none')
  const mode=styleId==='focus'?0:Number(wayMode)
  if(mode!==lastMode){gpu.setFilter('ifr',['==',['get','m'],mode]);lastMode=mode}
  gpu.setPaintProperty('ifr','line-opacity',Number(opacity.value)/100)
@@ -176,9 +189,10 @@ try{
  })
  const c=map.getCenter()
  gpu=new maplibregl.Map({container:'gl20',center:[c.lng,c.lat],zoom:map.getZoom()-1,minZoom:1,maxZoom:18,maxPitch:58,pitchWithRotate:false,touchPitch:false,renderWorldCopies:false,attributionControl:false,style:base(),fadeDuration:150,dragRotate:true})
+ $('gl20').append(labels) // Same stacking context as the popup, below its controls.
  gpu.on('idle',()=>{if(depth)settle()});gpu.on('zoomend',()=>{if(depth&&gpu.getZoom()>=12)relief(false)});gpu.on('error',e=>{if(depth&&e.sourceId==='dem'){relief(false);notify('Relevo online indisponível.')}console.warn('Mapa WebGL',e.error?.message);if(e.sourceId===styleId&&['road','sat','relief'].includes(styleId)){useStyle(light?'day':'night',false);notify('Base indisponível. Carta local ativada.')}})
  gpu.on('load',()=>{loaded=true;sync20();syncStyle()})
- gpu.on('move',move);gpu.on('moveend',settle);gpu.on('resize',settle)
+ gpu.scrollZoom.setWheelZoomRate(1/300);gpu.on('move',move);gpu.on('moveend',settle);gpu.on('resize',settle)
  gpu.on('webglcontextlost',fallback)
  gpu.on('click',e=>{close20();map.fire('click',{latlng:L.latLng(e.lngLat.lat,e.lngLat.lng),containerPoint:L.point(e.point.x,e.point.y),originalEvent:e.originalEvent})})
  gpu.on('mousemove',e=>{$('coord').textContent=e.lngLat.lat.toFixed(4)+'°   /   '+e.lngLat.lng.toFixed(4)+'°';gpu.getCanvas().style.cursor=target({containerPoint:e.point})?'pointer':''})

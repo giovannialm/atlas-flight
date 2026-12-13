@@ -60,7 +60,7 @@ const Geo27=(()=>{
    if(pts&&pts.length<92)return [a,...pts]
   }
  }
- function build(item,start,kt=180){
+ function build(item,start,kt=180,elevation,gradient=4){
   const features=[]
   if(!item?.ops)return features
   for(const o of item.ops){
@@ -82,6 +82,16 @@ const Geo27=(()=>{
     else f.kind='unknownHold'
    }else if(['CA','VA','VM','VI','CI','FC','FD','FM','FA'].includes(o.kind)){
     const from=o.p||a,h=trueCourse(o)
+    // Only continuous, altitude-terminated initial climbs with a known course.
+    if(item.g==='SID'&&['CA','VA'].includes(o.kind)&&o.prev===-1&&o.at===-1&&from&&h!=null&&item.points[0]&&item.ops.filter(v=>v.prev===-1&&!v.missed).length===1){
+     const nm=(Number(o.alt)-elevation)/(gradient*.01*6076.115)
+     if(nm>0&&nm<Math.min(30,distance(from,item.points[0]))){
+      const top=move(from,h,nm),dest=item.points[0],delta=(bearing(top,dest)-h+540)%360-180
+      const turn=['L','R'].includes(o.nextTurn)?o.nextTurn:delta<0?'L':'R'
+      const curve=['DF','TF'].includes(o.nextKind)&&Math.abs(delta)<150&&tangent32(top,h,dest,turn,kt)
+      if(curve){features.push({...f,kind:'arc',pts:[from,...curve],estimated:true});continue}
+     }
+    }
     let length=4
     if(o.kind==='FC'&&+o.extent>0)length=+o.extent/10
     if(o.kind==='FD'&&from&&o.origin&&distance(from,o.origin)<.05&&+o.extent>0)length=+o.extent/10
@@ -91,6 +101,86 @@ const Geo27=(()=>{
   }
   return features
  }
- return {build,bearing,move,distance,arc,hold}
+ // All distances in NM. No wind. A turn ends tangent to the direct leg.
+ function tangent32(start,h,p,turn,kt){
+  const sign=turn==='R'?1:turn==='L'?-1:0
+  if(!sign)return
+  const radius=(kt*.514444)**2/(9.80665*Math.tan(20*rad)*1852)
+  const center=move(start,h+90*sign,radius),d=distance(center,p)
+  if(d<=radius)return
+  const initial=bearing(center,start)
+  const end=bearing(center,p)-sign*Math.acos(radius/d)/rad
+  const sweep=((end-initial)*sign+720)%360
+  if(sweep>285)return
+  const count=Math.max(1,Math.ceil(sweep/3))
+  return [start,...Array.from({length:count},(_,i)=>move(center,initial+sign*sweep*(i+1)/count,radius)),p]
+ }
+ function join32(a,h,p,inbound){
+  const c=bearing(a,p),d=distance(a,p),det=Math.sin((inbound-h)*rad)
+  if(Math.abs(det)<.045)return
+  const u=d*Math.sin((inbound-c)*rad)/det,v=d*Math.sin((c-h)*rad)/det
+  if(u<=0||v<=0||u+v>Math.max(30,d*3))return
+  return move(a,h,u)
+ }
+ function missedPath(item,kt=180,gradient=4){
+  const features=[],legs=item.missedLegs||[]
+  let start=item.missedFrom,alt=item.missedElevation,lastCourse
+  for(const [i,o] of legs.entries()){
+   const f={g:'IAC',o,kind:'gap',pts:[]},next=legs[i+1],p=o.p,h=trueCourse(o)
+   if(['HM','HF','HA'].includes(o.kind)){
+    const pts=hold(o,kt)
+    if(pts){f.kind='hold';f.pts=pts}
+   }else if(['RF','AF'].includes(o.kind)){
+    const pts=arc(start,p,o)
+    if(pts){f.kind='missed';f.pts=pts}
+   }else if(['TF','DF','CF','IF'].includes(o.kind)){
+    if(start&&p&&distance(start,p)<.001){start=p;continue}
+    if(start&&p&&o.kind!=='IF'){
+     f.kind='missed';f.pts=[start,p]
+     if(o.kind==='DF'&&lastCourse!=null&&['L','R'].includes(o.turn)){
+      const curve=tangent32(start,lastCourse,p,o.turn,kt)
+      if(curve){f.pts=curve;f.estimated=true}
+      else {f.kind='gap';f.pts=[]}
+     }else if(o.kind==='CF'&&lastCourse!=null&&h!=null){
+      const j=join32(start,lastCourse,p,h)
+      if(j){f.pts=[start,j,p];f.estimated=true}
+      else if(Math.abs((bearing(start,p)-h+540)%360-180)>8){f.kind='gap';f.pts=[]}
+     }
+    }
+   }else if(['CA','VA','VM','VI','CI','FA','FM','FC','FD'].includes(o.kind)){
+    const from=p||start
+    let end,estimate=false
+    if(from&&h!=null){
+     if(['CA','VA','FA'].includes(o.kind)&&Number.isFinite(alt)&&/^\d+$/.test(o.alt)&&+o.alt>alt){
+      const nm=(+o.alt-alt)/(gradient*.01*6076.115)
+      if(nm>.01&&nm<30){end=move(from,h,nm);estimate=true}
+     }else if(['VI','CI'].includes(o.kind)&&next?.kind==='CF'&&next.p&&trueCourse(next)!=null){
+      end=join32(from,h,next.p,trueCourse(next));estimate=true
+     }else if(o.kind==='FC'&&+o.extent>0)end=move(from,h,+o.extent/10)
+     if(!end&&['CI','VI'].includes(o.kind)&&next?.kind==='AF'){
+      const pts=intercept(from,h,next)
+      if(pts){end=pts[1];estimate=true}
+     }
+     if(end){f.kind='missed';f.pts=[from,end];f.estimated=estimate}
+     else {f.kind='vector';f.pts=[from,move(from,h,3)]}
+    }
+    start=end;lastCourse=end&&o.kind!=='VI'&&o.kind!=='CI'?h:null;alt=end&&o.alt?+o.alt:null
+    features.push(f);continue
+   }
+   lastCourse=f.pts.length>1?bearing(f.pts.at(-2),p):null
+   alt=/^\d+$/.test(o.alt)?+o.alt:i===0&&o.kind==='CF'?item.missedElevation:null
+   start=p
+   features.push(f)
+  }
+  return features
+ }
+ // Solve a circular leg from a known tangent and its two fixes.
+ function tangentArc(a,b,h){
+  const delta=(bearing(a,b)-h)*rad,ratio=Math.sin(delta)
+  if(Math.abs(ratio)<.04)return
+  const radius=distance(a,b)/(2*Math.abs(ratio))
+  return {origin:move(a,h+(ratio>0?90:-90),radius),radius,turn:ratio>0?'R':'L'}
+ }
+ return {build,bearing,move,distance,arc,hold,missedPath,tangentArc}
 })()
 if(typeof module!=='undefined')module.exports=Geo27

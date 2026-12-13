@@ -71,3 +71,8 @@ body:not(.gl20) #tilt20{display:none}
 .geo27 button:hover{background:#3cb8a936}
 .geo27 p,.geo27 label{font-size:11px;line-height:1.5;margin:3px 0;color:var(--soft20)}
 .geo27 select{margin-left:6px;color:var(--ink20);background:var(--base20);width:90px;border-radius:8px}
+
+#airacButton32{border-radius:20px;padding:4px 12px;font-weight:700;color:#fff;background:#ac2e43;white-space:nowrap;display:inline-flex;align-items:center;min-width:max-content}
+#airacButton32[data-ok=true]{background:#097451}
+#airacBox32{max-width:min(430px,92vw);padding:24px;border-radius:20px}
+#airacInfo32{white-space:pre-line;line-height:1.42;font-size:14px}

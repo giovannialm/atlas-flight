@@ -48,3 +48,5 @@
 #viewer #title{font-weight:600;color:#d5e7ff;margin-left:4px}
 #viewer #tool22 button{font-size:12px}
 #viewer #state22{text-align:right;margin-right:5px}
+
+.night29{filter:brightness(.34) saturate(.45)}.day29{filter:saturate(.5)}#mapctl22{z-index:900;max-width:80%;top:auto;bottom:90px}#percent22{min-width:38px}

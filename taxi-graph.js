@@ -205,6 +205,6 @@ function sample(path,d){
  const s=path.segments.find(s=>s.end>=d)||path.segments.at(-1),a=s.from.p,b=s.to.p,f=Math.min(1,Math.max(0,(d-s.start)/s.edge.len))
  return {p:a.map((v,i)=>v+(b[i]-v)*f),heading:Math.atan2((b[1]-a[1])*Math.cos(a[0]*Math.PI/180),b[0]-a[0])*180/Math.PI}
 }
-return {build,route,dist,progress,sample}
+return {build,route,dist,progress,sample,nearest,intersects}
 })()
 if(typeof module!=='undefined')module.exports=TaxiGraph

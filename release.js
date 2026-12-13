@@ -45,21 +45,17 @@ window.Hub28=(()=>{
  }
  const dlg=document.createElement('dialog');dlg.id='center28';document.body.append(dlg)
  function hub(){
-  const cycle=plan.map(k=>A[k]?.[7]!=='f'&&nav26(k).cycle).find(Boolean)
   let monitors=[]
   try{monitors=desktop.read('monitors')||[]}catch{}
-  dlg.innerHTML='<div class="row"><h2 class="fill">Atlas Flight · 2.0</h2>'+btn('close28','Fechar')+'</div><div class="grid28">'+
+  dlg.innerHTML='<div class="row"><h2 class="fill">Atlas Flight · 2.1</h2>'+btn('close28','Fechar')+'</div><div class="grid28">'+
    box('Voo atual','<strong>'+esc(plan[0]||'—')+' → '+esc(plan.at(-1)||'—')+'</strong><p>'+total.toFixed(1)+' NM · '+speed+' kt</p>'+btn('go28','Planejar')+btn('prof28','Perfil vertical'))+
-   box('Base de navegação','<strong>AIRAC '+esc(cycle||'—')+'</strong><p>Ciclo detectado no plano</p><select id="base28"><option value="auto">X-Plane · automática</option><option value="default">X-Plane · padrão</option><option value="off">Somente Atlas</option></select>')+
+   box('Base de navegação','<strong>AIRAC</strong><p id="cycleB" role="status" style="color:'+ (window.cycleB?.state||'inherit') +'">'+esc(window.cycleB?.value||'Aguardando verificação')+'</p><small>Cartas e aproximações têm revisão própria.</small>')+
    box('Perfil estimado','<label>Subida (ft/min) <input type="number" min="100" max="8000" value="'+(settings.up||1800)+'" id="up28"></label><label>Descida (ft/min) <input type="number" min="100" max="8000" value="'+(settings.down||1500)+'" id="down28"></label>'+btn('rates28','Salvar taxas'))+
    box('Exibição',btn('full28','F11 · Tela cheia')+btn('theme28','Tema claro / escuro')+monitors.map((m,i)=>btn('display28'+i,esc(m.label||'Monitor '+(i+1)))).join(''))+
    box('Atalhos','<p>Alt + 1 · Voo<br>Alt + 2 · Solo<br>Alt + 3 · Cartas<br>Alt + 4 · Tempo<br>Alt + 5 · Simulador<br>Ctrl + , · Central</p>')+
    box('Início','<select id="language28" aria-label="Idioma"><option value="pt">Português</option><option value="en">English · beta</option><option value="es">Español · beta</option></select><label><input type="checkbox" id="startHub28" '+(settings.home?'checked':'')+'> Abrir central ao iniciar</label>'+btn('check28','Verificar atualizações'))+'</div><p id="status28" role="status"></p>'
   ui('language28').value=settings.lang||'pt'
   ui('language28').onchange=e=>{settings.lang=e.target.value;store();translate()}
-  ui('base28').value=prefs('base28')||'auto'
-  ui('base28').onchange=e=>{save('base28',e.target.value);navReset()}
-  function navReset(){local26.clear();for(const k in runCache)delete runCache[k];recalc();hub();ui('status28').textContent='Base recarregada. Confira as pistas e os procedimentos.'}
   on('rates28',()=>{for(const k of ['up','down']){const field=ui(k+'28');if(!field.value||!field.reportValidity())return;settings[k]=+field.value}store();ui('status28').textContent='Taxas salvas.'})
   ui('startHub28').onchange=e=>{settings.home=e.target.checked;store()}
   on('close28',()=>dlg.close());on('go28',()=>{dlg.close();swap('flight')})
@@ -83,7 +79,7 @@ window.Hub28=(()=>{
   const vs=last&&now-last.time>300&&now-last.time<6000?(a-last.a)*60000/(now-last.time):0
   const ground=[plan[0],plan.at(-1)].some(k=>A[k]&&map.distance(p,loc(k))<9000&&Math.abs(a-Number(A[k][5]))<130)
   const phase=ground?v<3?'Estacionado':v<50?'Táxi':'Pista':vs>350?'Subida':vs< -350?'Descida':'Nivelado'
-  last={time:now,a}
+  last={time:now,a};window.FlightDeck?.sample([lat,lon,h,a,v],phase,vs)
   if(record&&(!record.samples.length||now-record.samples.at(-1)[0]>=900)){
    record.samples.push([now,lat,lon,h,a,v]);if(record.samples.length%30===0)save('logs28',logs)
    if(record.samples.length>=43200){record=null;save('logs28',logs)}
@@ -100,7 +96,7 @@ window.Hub28=(()=>{
  function stopReplay(){clearInterval(playTimer);layer?.remove();layer=null}
  function simulator(){
   ui('module').insertAdjacentHTML('afterbegin',box('Monitor de voo','<p id="tele28">Aguardando telemetria</p>'+btn('detect28','Detectar simulador')+btn('record28',record?'Encerrar gravação':'Gravar voo')+'<div id="replays28"></div>'))
-  on('detect28',()=>{ui('xp').click();const time=Date.now();setTimeout(()=>{if(simMode==='xp'&&(!last||last.time<time))ui('ms')?.click()},4200)})
+  on('detect28',()=>{ui('xp').click();const time=Date.now();setTimeout(()=>{if(simMode==='xp'&&(!last||last.time<time)){ui('udp')?.click();setTimeout(()=>{if(simMode==='udp'&&(!last||last.time<time))ui('ms')?.click()},3800)}},4200)})
   function history(){
    ui('replays28').innerHTML=logs.map((l,i)=>btn('run28'+i,esc(l.name)) ).join('')+btn('stop28','Parar replay')
    on('stop28',stopReplay)
