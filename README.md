@@ -19,21 +19,35 @@
 > [!WARNING]
 > **Uso exclusivo em simulação e estudo.** As rotas são esquemáticas. Cartas, pistas e dados de solo podem estar incompletos ou desatualizados. Não use o Atlas para navegação ou operações reais.
 
+## Atlas Flight 2.0.0
+
+Esta versão reúne o planejamento de voo, as cartas e o acompanhamento do simulador no novo mapa do Atlas para Windows x64.
+
+- Mapa WebGL com alternativa 2D, estilos de mapa e barra da rota.
+- Planejamento com SimBrief, aerovias, SID, STAR e aproximações. Perfil vertical com estimativas de TOC e TOD e indicação de restrições disponíveis.
+- Leitura opcional dos arquivos locais do X-Plane. Representação de arcos, esperas, vetores e descontinuidades.
+- Mapa de solo, seleção de posições, planejamento de táxi e acompanhamento da aeronave.
+- Cartas do AISWEB e da FAA, abas, favoritos, cópias offline, anotações e sobreposição de cartas compatíveis.
+- Meteorologia por aeroporto, animação de radar, SIGMET e G-AIRMET dos EUA.
+- Telemetria, registro e reprodução local de trajetórias. Central de configurações, atalhos, tela cheia e seleção de monitor.
+
+![Perfil vertical e planejamento](docs/images/perfil-20.png)
+
 ## Instalação
 
 1. Abra a [versão mais recente](https://github.com/giovannialm/atlas-flight/releases/latest) e localize **Assets**.
 2. Baixe o instalador com nome `Atlas-Flight-Setup-…-x64.exe`. Os arquivos *Source code* são destinados a desenvolvedores.
 3. Feche o Atlas, execute o instalador e abra **Atlas Flight** pelo menu Iniciar.
 
-O instalador inclui os componentes necessários. Você não precisa instalar Python ou Node.js para usar o aplicativo. A versão 1.5.0 não possui assinatura digital. Consulte as [notas da versão](https://github.com/giovannialm/atlas-flight/releases/tag/v1.5.0) para conferir o SHA-256 do instalador.
+O instalador inclui os componentes necessários. Você não precisa instalar Python ou Node.js para usar o aplicativo. A versão 2.0.0 não possui assinatura digital. Consulte as [notas da versão](https://github.com/giovannialm/atlas-flight/releases/tag/v2.0.0) para conferir o SHA-256 do instalador.
 
 <details>
 <summary>Como conferir o arquivo no PowerShell</summary>
 
-Abra o PowerShell na pasta em que salvou o instalador e execute o comando abaixo para a versão 1.5.0.
+Abra o PowerShell na pasta em que salvou o instalador e execute o comando abaixo para a versão 2.0.0.
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\Atlas-Flight-Setup-1.5.0-x64.exe"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\Atlas-Flight-Setup-2.0.0-x64.exe"
 ~~~
 
 Compare o valor de `Hash` com o SHA-256 publicado na mesma versão. Se houver diferença, descarte o arquivo. Essa conferência verifica a integridade do download e não substitui a assinatura digital.
@@ -138,7 +152,7 @@ Com o ambiente preparado e o NSIS Unicode disponível no PATH, execute na raiz d
 ~~~powershell
 New-Item -ItemType Directory -Force -Path ..\outputs
 python manifest.py
-makensis /V2 r15.nsi
+makensis /V2 r20.nsi
 ~~~
 
 O instalador será criado em `..\outputs`. As tags históricas têm estruturas próprias. Ao trabalhar com uma delas, consulte as instruções incluídas naquela versão.
@@ -154,7 +168,7 @@ O instalador será criado em `..\outputs`. As tags históricas têm estruturas p
 | [main.cjs](main.cjs) e [preload.cjs](preload.cjs) | Janela do Electron, acesso ao banco e comunicação com serviços |
 | [charts.cjs](charts.cjs) e [surface.cjs](surface.cjs) | Consulta de cartas e dados de solo |
 | [airfields.js](airfields.js) e [ifr.js](ifr.js) | Dados aeroportuários e aerovias incluídas |
-| [preparar.py](preparar.py), [manifest.py](manifest.py) e [r15.nsi](r15.nsi) | Preparação dos arquivos e empacotamento para Windows |
+| [preparar.py](preparar.py), [manifest.py](manifest.py) e [r20.nsi](r20.nsi) | Preparação dos arquivos e empacotamento para Windows |
 
 </details>
 

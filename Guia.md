@@ -1,10 +1,117 @@
-# Atlas Flight 1.5 para Windows x64
+# Atlas Flight 2.0.0 · Guia do Windows x64
 
-Aplicativo independente para simulação e estudo. Não use para navegação real. Esta versão não valida obstáculos, combustível, mínimos, altitudes, autorizações, restrições ou vigência das cartas.
+Esta versão reúne o planejamento de voo, as cartas e o acompanhamento do simulador no novo mapa do Atlas para Windows x64.
 
-## Instalação
+- Mapa WebGL com alternativa 2D, estilos de mapa e barra da rota.
+- Planejamento com SimBrief, aerovias, SID, STAR e aproximações. Perfil vertical com estimativas de TOC e TOD e indicação de restrições disponíveis.
+- Leitura opcional dos arquivos locais do X-Plane. Representação de arcos, esperas, vetores e descontinuidades.
+- Mapa de solo, seleção de posições, planejamento de táxi e acompanhamento da aeronave.
+- Cartas do AISWEB e da FAA, abas, favoritos, cópias offline, anotações e sobreposição de cartas compatíveis.
+- Meteorologia por aeroporto, animação de radar, SIGMET e G-AIRMET dos EUA.
+- Telemetria, registro e reprodução local de trajetórias. Central de configurações, atalhos, tela cheia e seleção de monitor.
 
-Execute Atlas-Flight-Setup-1.5.0-x64.exe. O instalador é local e não tem certificado de assinatura digital. A instalação padrão usa a pasta Programs do perfil do usuário, com atalhos no menu Iniciar e na área de trabalho. Não exige Node, Python ou conta Atlas. Para remover, use Aplicativos instalados no Windows. A desinstalação mantém os dados do perfil.
+### Instalação
+
+Feche o Atlas, salve uma cópia dos planos importantes e execute **Atlas-Flight-Setup-2.0.0-x64.exe**. O instalador atualiza o canal estável. A edição Preview mantém seu próprio perfil e não recebe esta atualização automaticamente. O instalador não possui assinatura digital.
+
+### Limites conhecidos
+
+Exclusivo para simulação. Os traçados e estimativas não validam terreno, obstáculos, instruções de controle ou restrições operacionais. As opções XP dependem dos dados já instalados pelo usuário. A cobertura varia por aeroporto e ciclo. Cartas e meteorologia dependem dos provedores externos. As cópias offline precisam ser renovadas manualmente. As traduções para inglês e espanhol são parciais. A reprodução de telemetria é acelerada e as condições de voo são estimadas.
+
+## Central e recursos da versão 2.0
+
+Abra Central no rodapé ou use Ctrl + vírgula. Use Alt + 1 a Alt + 5 para alternar entre voo, solo, cartas, tempo e simulador. F11 alterna a tela cheia. A seleção de monitor depende dos monitores detectados pelo Windows.
+
+Em Perfil vertical, clique nos pontos para editar as altitudes. Os cálculos de subida e descida usam as taxas da Central e velocidade constante. Restrições vindas da base externa aparecem como referência e não são aplicadas automaticamente. O alcance até os pontos é aproximado. Em Voo, o símbolo ✓ destaca uma aproximação XP cujo primeiro fixo coincide com o último da STAR.
+
+Em Cartas, consulte o índice do aeroporto. [FAA d-TPP](https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/dtpp/) cobre aeroportos americanos disponíveis. Clique em ↓ Offline com a carta aberta para guardar uma cópia local. Para renovar, remova a cópia e reabra a carta. Confira o ciclo do documento.
+
+A aba Tempo oferece dados de até oito estações da rota. Vento, nuvens e precipitação são apresentados por estação. A estimativa de vento de proa não determina a pista em uso. O radar animado depende do RainViewer. A cobertura G-AIRMET depende da disponibilidade nos EUA.
+
+Na aba Simulador, use Detectar simulador para tentar primeiro X-Plane e depois MSFS, ou escolha a conexão manualmente. Gravar voo guarda as últimas seis gravações neste computador, com até 43.200 amostras por registro. A posição e a velocidade são locais. Os pedidos de meteorologia e cartas enviam o identificador do aeroporto ao serviço escolhido. A consulta ao SimBrief é opcional.
+
+## Voo · Curvas, esperas e rumos
+
+Na aba Voo, escolha um procedimento XP e clique nos botões de trecho abaixo do seletor para aproximar a geometria. Os exemplos de Guarulhos foram conferidos na base local 2607 e por amostragem nas cartas do [AISWEB para SBGR](https://aisweb.decea.mil.br/?i=aerodromos&codigo=SBGR). Outros ciclos podem apresentar diferenças.
+
+- Curvas RF e AF são desenhadas com o centro, os extremos e o sentido codificados. O traçado inclui a curva no mapa e na reprodução de rotas contínuas. A identificação CI + AF indica interseção geométrica estimada. Para testar, consulte a opção XP ILS R 10R via GR283 em SBGR.
+- Esperas aparecem em verde. A espera de arremetida aparece separadamente ao clicar no botão correspondente. Experimente XP ILS O 10L em SBGR. A figura é ilustrativa e considera velocidade constante, ausência de vento e curva de 3 graus por segundo. A velocidade inicial é 180 kt e pode ser alterada no painel. A espera não acrescenta voltas, distância ou combustível ao plano.
+- Setas laranja tracejadas mostram direção estimada com referência magnética aproximada da estação VOR mais próxima. O comprimento é ilustrativo quando o término depende de altitude, interceptação ou instrução externa. Sem ponto inicial não se inventa uma posição. A linha permanece aberta nesses trechos. A reprodução é suspensa quando há uma lacuna, mas as estimativas do plano podem incluir ligações diretas. Não use para navegação real.
+- O CSV contabiliza combinações de procedimento, transição e pista da instalação testada. Uma combinação pode ter arco e vetor, portanto as colunas não são aditivas. As esperas da arremetida são opcionais e não entram na coluna de esperas do percurso.
+- Referência de formato — [X-Plane CIFP](https://developer.x-plane.com/wp-content/uploads/2019/01/XP-CIFP1101-Spec.pdf).
+
+## Voo · Procedimentos locais e cabeceiras
+
+O Atlas procura a instalação local do X-Plane 12 ou 11 no Windows. Lê os arquivos CIFP, earth_fix.dat e earth_nav.dat da pasta Custom Data ou da base padrão do simulador. O Atlas não modifica esses arquivos e não precisa que o simulador esteja em execução. Os dados externos não acompanham o instalador. Reinicie o Atlas depois de atualizar o ciclo. Um plano com referências XP depende desses arquivos para reconstruir os traçados.
+
+Na aba Voo, selecione uma pista e procure as opções com o prefixo XP. O nome após “via” distingue transições. O painel informa o ciclo e sinaliza traçados parciais. O ícone de enquadramento mostra a geometria. Para uma carta AISWEB, escolha a opção sem prefixo XP e use o livro. Quando há correspondência de identificador e pista, o Atlas pode exibir pontos do simulador junto da opção de carta, indicando a fonte. As edições podem divergir.
+
+Os pontos são conectados por segmentos diretos. Curvas, esperas, vetoração, altitudes, restrições e procedimentos de aproximação perdida não são reproduzidos integralmente. Trechos parciais podem ligar diretamente pontos separados por uma lacuna. A linha laranja termina na cabeceira selecionada, ajustada ao eixo mapeado quando próximo. O pequeno destaque sobre a pista é visual e não altera a distância do voo. Use somente para simulação.
+
+A base inclui perfis adicionais de SBFS e SBTA. Em SBJR, o botão RNP 026 mostra o segmento de estudo até JR012. A continuação visual não integra o plano. Fontes públicas do [AISWEB · SBFS](https://aisweb.decea.mil.br/?i=aerodromos&codigo=SBFS), [SBTA](https://aisweb.decea.mil.br/?i=aerodromos&codigo=SBTA) e [SBJR](https://aisweb.decea.mil.br/?i=aerodromos&codigo=SBJR).
+
+## Voo · Aproximações e seleção direta
+
+Escolha um destino. A lista Aproximação mostra as opções por cabeceira antes mesmo de selecionar a pista. Selecione uma opção para definir a pista correspondente. Com uma pista já selecionada, a lista exibe somente as cartas compatíveis. Para voltar à lista completa, limpe a pista. Essa ação também remove a STAR vinculada.
+
+SID, STAR e IAC passam a valer assim que selecionadas. Volte à primeira opção do seletor para remover uma escolha. O botão de livro abre a carta quando disponível.
+
+Em SBBR, as 26 IAC do catálogo incluído têm representação esquemática do perfil final em laranja. Use Enquadrar aproximação para voltar a esse trecho. Os segmentos conectam pontos da base local por linhas diretas. O trecho de ligação até o primeiro ponto não é uma transição publicada. O desenho não reproduz curvas, altitudes, restrições ou aproximação perdida. Cartas sem sequência cadastrada continuam disponíveis como Somente carta. A atualização de catálogo não recalcula os perfis.
+
+Referência dos perfis de Brasília para simulação — [AISWEB / DECEA · SBBR](https://aisweb.decea.mil.br/?i=aerodromos&codigo=SBBR). Dados consultados em 13/12/2026. Não use para navegação real.
+
+## Solo · Airport Moving Map
+
+Use a lista Base local para selecionar qualquer um dos 135 aeroportos. Há 133 com trajetos sobre eixos mapeados. Em 44 há pelo menos uma posição ou acesso identificado conectado. Nos outros 89 o Atlas oferece pontos T na malha existente, priorizando locais junto ao pátio. Esses códigos são referências internas. Extremo próximo é uma estimativa de proximidade da pista. As sugestões não comprovam continuidade até uma posição de estacionamento.
+
+SNPA e SWUQ têm apenas um segmento ilustrativo tracejado em laranja, calculado dentro do contorno disponível. Não há ligação confirmada à pista nesses dois casos.
+
+Abra Solo e escolha SBGR para testar. A busca também aceita outros aeroportos. Os botões incluem a origem e o destino do plano. A primeira sugestão considera a pista selecionada quando identificável. Verifique os pontos A e B. É possível inverter o sentido ou escolher duas posições no mesmo aeroporto. A edição em Solo não altera o plano de voo.
+
+- Selecione portões ou posições nas listas. Aproxime o mapa para clicar nas etiquetas. Portão indica associação por referência igual e proximidade de até 240 m entre o portão e um acesso mapeado. Confirme a posição no cenário do simulador. Portões sem vínculo servem apenas para localização.
+- Marcar no mapa busca o nó mais próximo em até 35 m. O Atlas calcula o menor caminho pela extensão da malha conectada. Desconsidera segmentos identificados como cruzamentos de pista. Acesso aproximado indica uma estimativa geométrica. Os números com # distinguem pontos no Atlas e não são identificadores oficiais.
+- Clique em uma etapa para aproximar. Enquadrar mostra o percurso. Simular táxi reproduz o trajeto em 35 segundos, sem comandar o avião. Reiniciar encerra a reprodução.
+- Conecte o simulador na aba Simulador e volte a Solo. Seguir centraliza na aeronave. Usar como início seleciona um nó a até 40 m. O modo de solo é estimado pela proximidade do aeroporto, altitude e velocidade. A indicação desaparece após cerca de 7 segundos sem posição. A distância restante usa a projeção mais próxima da rota e pode variar em trechos paralelos.
+- A cobertura depende dos dados disponíveis. A base local inclui geometrias de 135 aeroportos com níveis de detalhe diferentes. Fora dela o aplicativo pode consultar dados públicos pela internet. Conexões ausentes, sentido das vias, dimensões, obstáculos, restrições e autorizações não são validados. Uso exclusivo em simulação.
+
+Dados de superfície e pontos derivados de © OpenStreetMap contributors, sob ODbL 1.0. Consulte https://www.openstreetmap.org/copyright . O arquivo taxi-data.js está incluído nos fontes.
+
+## Cartas inteligentes
+
+
+1. Entre em Cartas e escolha um aeroporto. Para aeroportos brasileiros o Atlas tenta atualizar o índice do AISWEB ao entrar na biblioteca se a última consulta tiver mais de 24 horas. Você pode desativar a opção. A consulta envia o código do aeroporto. Sem conexão o índice anterior é mantido. Os PDFs públicos são baixados sob demanda e podem ser reutilizados na sessão.
+2. Abra uma carta pelo título e outra pelo painel lateral. Use as abas para alternar. O X de cada aba a fecha. Mapa oculta o leitor sem descartar as abas. A seção Abas, Favoritas e Recentes permite reabrir documentos. A estrela fixa cartas do catálogo. O histórico guarda até 15 cartas do AISWEB e pode ser limpo. Os arquivos locais permanecem disponíveis durante a sessão.
+3. Use Noturno, Caneta, Marca-texto e Desfazer. O Atlas guarda as anotações no perfil local por página e documento. O arquivo original permanece intacto.
+4. O leitor verifica a referência de cada página. Para GeoPDF com uma janela geográfica compatível em WGS 84, a posição é aproximada por uma transformação afim. Algumas cartas têm coordenadas insuficientes, inconsistentes ou incompatíveis. Na ADC ou AGMC oficial a referência precisa incluir o aeroporto. Verifique o alinhamento antes de usar a sobreposição em simulação.
+5. Se necessário, escolha Calibrar. Marque três pontos conhecidos na carta, distantes e não alinhados, informando latitude e longitude decimais de cada um. Use valores negativos a sul e a oeste. A calibração fica salva para aquela página. Calibrar e Remover calibração restaura a leitura automática.
+6. Sobrepor posiciona a carta no mapa 2D. Ajuste a opacidade e escolha Remover para voltar ao mapa sem a carta. Ao retornar à aba Voo a sobreposição sai do mapa.
+7. Conecte o simulador na aba Simulador e depois abra uma página georreferenciada em Cartas. Posição habilita o símbolo da aeronave. O símbolo fica oculto se estiver fora dos limites, sem referência ou sem dados há mais de sete segundos. O teste utilizou telemetria simulada.
+
+O leitor combina PDF.js com pdf-lib 1.17.1 para leitura de metadados. Licenças incluídas em PDFjs-LICENSE.txt e PDFLib-LICENSE.md. Os PDFs do AISWEB não são distribuídos neste pacote.
+
+## Planejamento avançado
+
+Na aba Voo, abra SimBrief. Informe seu Pilot ID ou usuário e consulte o último plano. Também é possível abrir um OFP em JSON. A consulta é iniciada manualmente e usa a [API documentada do SimBrief](https://developers.navigraph.com/docs/simbrief/fetching-ofp-data). O Atlas não precisa da senha. Confira os pontos, pistas, ciclo e alternativo na prévia. Substituir plano aplica o navlog. Salve primeiro qualquer rota que queira manter. Os dados do plano ficam no perfil local e no JSON exportado.
+
+Em Planejamento, ajuste o modelo, a velocidade no solo, o cruzeiro, o consumo, o alternativo, a reserva e o táxi. Os valores dos perfis são exemplos para simuladores. O Atlas calcula o tempo de cada trecho pela distância dividida pela velocidade e usa consumo constante, inclusive em solo. O bloco soma viagem, táxi, voo direto ao alternativo e reserva. O quadro do SimBrief conserva os valores originais, mesmo após edições.
+
+Em Perfil vertical, altere altitude e velocidade por ponto. A curva é ilustrativa e não valida terreno, limites ou restrições. A escolha de SID, STAR ou IAC é imediata. A sequência pode ser parcial. Não acrescente novamente procedimentos já presentes no navlog.
+
+Em Exportar, o JSON do Atlas preserva os dados de planejamento. Os formatos experimentais PLN e FMS usam trechos diretos. Para o [FMS do X-Plane](https://developer.x-plane.com/article/flightplan-files-v11-fms-file-format/), informe o ciclo AIRAC com quatro dígitos. Confira os arquivos no simulador antes do uso.
+
+## Primeiro teste
+
+1. Entre em Voo e observe o indicador WebGL no rodapé. Use a roda para ampliar e o botão direito para girar. N volta ao norte. Clique em WebGL para usar o mapa 2D. Sem WebGL, o modo compatível é ativado automaticamente.
+2. Selecione a pista 10L de SBGR ou clique em um aeroporto e escolha Mapa de solo. Clique em uma taxiway para ver seus trechos.
+3. O botão 3D carrega elevação pela internet em escala regional. Amplie até a área de solo para retornar ao plano. O estilo Relevo continua disponível offline sem inclinação.
+4. Em Preferências, escolha o tema, a cor da rota, a opacidade das aerovias e a orientação durante a reprodução da rota. A proa seguida é a da simulação interna.
+5. A alça na borda do painel altera a largura. O botão ao lado da marca esconde o painel. Use o menu para recolher a navegação. Início abre os planos recentes e os aeroportos favoritos.
+
+## Limites da versão
+
+A aba Voo combina MapLibre GL JS 5.15.0 para a base, aerovias e rota com uma camada de desenho para textos, seleção e diagramas de solo. Em movimento os textos podem ficar temporariamente desfocados. As outras abas usam o motor compatível com Leaflet. O acompanhamento do simulador externo permanece na aba Simulador. Aceleração depende do dispositivo e dos drivers. O assistente de instalação não tem assinatura digital.
+
+Elevação online por [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) com [créditos das bases de elevação](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). A visualização 3D usa exagero vertical de 1,35 e consulta os blocos da região visível na AWS. MapLibre e seus avisos de licença estão no pacote. As fontes do mapa e os dados legados estão descritos abaixo.
 
 ## Mapas e movimento
 
@@ -56,4 +163,3 @@ Leaflet, Electron e node-simconnect mantêm suas licenças no pacote.
 
 GeoAISWEB — https://geoaisweb.decea.mil.br/ (ICA:vw_aerovia_alta_v2, ICA:vw_aerovia_baixa_v2, ICA:waypoint_aisweb)
 Mozilla PDF.js 6.5.438 — https://mozilla.github.io/pdf.js/ (Apache 2.0, licença incluída no aplicativo)
-
