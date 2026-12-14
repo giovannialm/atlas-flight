@@ -1,0 +1,11 @@
+# Somente documentação, imagens e licenças na área pública.
+*
+!/.gitignore
+!/README.md
+!/Guia.md
+!/*-LICENSE.txt
+!/*-LICENSE.md
+!/docs/
+!/docs/images/
+!/docs/images/*.png
+!/docs/images/*.svg

@@ -19,6 +19,8 @@
 > [!WARNING]
 > **Uso exclusivo em simulação e estudo.** As rotas são esquemáticas. Cartas, pistas e dados de solo podem estar incompletos ou desatualizados. Não use o Atlas para navegação ou operações reais.
 
+Este repositório reúne os instaladores, a documentação e os canais de suporte do Atlas Flight. O desenvolvimento das próximas versões ocorre em um repositório privado. O histórico das versões anteriores continua disponível.
+
 ## Atlas Flight 2.1.0
 
 ## Cartas por localidade
@@ -138,60 +140,7 @@ O mapa de satélite usa o mosaico histórico Blue Marble da NASA. A imagem não 
 
 As conexões com simuladores ainda precisam de validação em sessões completas de voo. O [guia de uso](Guia.md) detalha os formatos, as fontes e as limitações conhecidas.
 
-## Desenvolvimento
-
-<details>
-<summary><strong>Executar o projeto no Windows x64</strong></summary>
-
-Use Git, Python 3, Node.js 24 e o [Electron 45.7.0 para Windows x64](https://github.com/electron/electron/releases/tag/v45.7.0). Os comandos abaixo usam a estrutura da branch `main`.
-
-~~~powershell
-git clone https://github.com/giovannialm/atlas-flight.git
-Set-Location atlas-flight
-~~~
-
-Extraia o conteúdo de `electron-v45.7.0-win32-x64.zip` na pasta `runtime`, de modo que `runtime\electron.exe` exista. Na raiz do projeto, execute uma vez a renomeação e depois prepare o aplicativo.
-
-~~~powershell
-Rename-Item -LiteralPath ".\runtime\electron.exe" -NewName "AtlasFlight.exe"
-python preparar.py
-npm ci --ignore-scripts --prefix runtime/resources/app
-.\runtime\AtlasFlight.exe
-~~~
-
-Edite os arquivos na raiz e repita `python preparar.py` antes de testar alterações. O script copia os fontes e extrai as fontes tipográficas e o relevo de `assets.zip` para `runtime/resources/app`.
-
-</details>
-
-<details>
-<summary><strong>Compilar o instalador</strong></summary>
-
-Com o ambiente preparado e o NSIS Unicode disponível no PATH, execute na raiz do projeto.
-
-~~~powershell
-New-Item -ItemType Directory -Force -Path ..\outputs
-python manifest.py
-makensis /V2 r21.nsi
-~~~
-
-O instalador será criado em `..\outputs`. As tags históricas têm estruturas próprias. Ao trabalhar com uma delas, consulte as instruções incluídas naquela versão.
-
-</details>
-
-<details>
-<summary><strong>Onde encontrar cada componente</strong></summary>
-
-| Arquivo | Função |
-| --- | --- |
-| [index.html](index.html) e [atlas.js](atlas.js) | Interface, planejamento e interações com o mapa |
-| [main.cjs](main.cjs) e [preload.cjs](preload.cjs) | Janela do Electron, acesso ao banco e comunicação com serviços |
-| [charts.cjs](charts.cjs) e [surface.cjs](surface.cjs) | Consulta de cartas e dados de solo |
-| [airfields.js](airfields.js) e [ifr.js](ifr.js) | Dados aeroportuários e aerovias incluídas |
-| [preparar.py](preparar.py), [manifest.py](manifest.py) e [r21.nsi](r21.nsi) | Preparação dos arquivos e empacotamento para Windows |
-
-</details>
-
-## Suporte e contribuições
+## Suporte e sugestões
 
 Encontrou um problema? Consulte as [issues abertas](https://github.com/giovannialm/atlas-flight/issues) e, se necessário, [abra um relato](https://github.com/giovannialm/atlas-flight/issues/new). Inclua a versão do Atlas e do Windows, o aeroporto ou rota de exemplo, os passos para reproduzir o problema e o resultado esperado.
 
@@ -199,7 +148,7 @@ Para falhas no mapa, informe também o estilo e a camada selecionados. Remova no
 
 ## Fontes e créditos
 
-Os dados aeronáuticos brasileiros incluem informações do [AISWEB](https://aisweb.decea.mil.br/) e do [GeoAISWEB](https://geoaisweb.decea.mil.br/). A base de solo em `airfields.js` contém dados de [© colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright) sob [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+Os dados aeronáuticos brasileiros incluem informações do [AISWEB](https://aisweb.decea.mil.br/) e do [GeoAISWEB](https://geoaisweb.decea.mil.br/). A base de solo contém dados de [© colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright) sob [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
 O Atlas usa [Electron](https://www.electronjs.org/), [Leaflet](https://leafletjs.com/) e [PDF.js](https://mozilla.github.io/pdf.js/). Consulte a [licença do PDF.js](PDFjs-LICENSE.txt) e a [lista de fontes e serviços](Guia.md#fontes) para os respectivos créditos.
 
