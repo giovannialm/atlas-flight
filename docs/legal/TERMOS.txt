@@ -1,0 +1,23 @@
+Termos de Serviço
+Versão 1.0 · 14 de dezembro de 2026
+
+1. Finalidade e limites
+O Atlas Flight é um aplicativo independente para simulação de voo e estudo. Ao aceitar estes termos, você concorda em usá-lo exclusivamente nesse contexto. Nunca utilize o Atlas para navegação real, despacho operacional, controle de tráfego aéreo ou decisões que envolvam a segurança de pessoas ou aeronaves.
+
+2. Cartas e simulação
+Mapas, meteorologia, posições, trajetos e procedimentos podem estar incompletos, desatualizados ou estimados. A indicação de ciclo AIRAC não atesta a validade de cada carta. Linhas entre fixos podem omitir restrições, curvas, esperas e vetorações. Verifique a fonte, a data e as limitações antes de cada exercício.
+
+3. Uso responsável
+Use somente contas, planos e arquivos que tenha autorização para consultar ou importar. Respeite as licenças e os limites de consulta dos provedores. Não tente contornar controles de acesso nem use o aplicativo para interromper serviços ou expor dados de outras pessoas. Não compartilhe links do Companion fora de uma rede de confiança.
+
+4. Conteúdo e integrações
+A licença do aplicativo está no documento EULA. Os direitos sobre documentos e planos importados permanecem com seus titulares. A exibição de cartas do DECEA ou de outros provedores não concede permissão para redistribuí-las. O Atlas não representa esses provedores. Recursos externos podem exigir conta, conexão ou condições próprias e podem mudar ou ficar indisponíveis.
+
+5. Disponibilidade e responsabilidade
+Mantenha cópias dos seus planos e arquivos antes de atualizar ou remover o aplicativo. Não há promessa de funcionamento contínuo, precisão operacional ou compatibilidade com todos os simuladores. Permanecem preservados os direitos e as responsabilidades que a legislação aplicável não permite excluir.
+
+6. Atualizações e encerramento
+Os documentos vigentes ficam em Dados e fontes. Quando o conjunto mudar, o aplicativo apresentará a nova edição no próximo início. Você pode recusar e sair. Isso não apaga seus arquivos. A Política de Privacidade explica como gerenciá-los. A lei brasileira se aplica, preservados os direitos obrigatórios e o foro legalmente competente.
+
+Contato do projeto
+Giovanni Almeida · atlasflightplan@gmail.com

@@ -6,6 +6,7 @@
   <a href="https://github.com/giovannialm/atlas-flight/releases/latest"><strong>Baixar para Windows x64</strong></a>
   &nbsp; · &nbsp; <a href="#primeiro-voo">Primeiro voo</a>
   &nbsp; · &nbsp; <a href="Guia.md">Guia de uso</a>
+  &nbsp; · &nbsp; <a href="#documentos-e-privacidade">Documentos e privacidade</a>
   &nbsp; · &nbsp; <a href="https://github.com/giovannialm/atlas-flight/releases">Versões</a>
   &nbsp; · &nbsp; <a href="https://github.com/giovannialm/atlas-flight/issues">Suporte</a>
 </p>
@@ -139,6 +140,18 @@ O mapa de satélite usa o mosaico histórico Blue Marble da NASA. A imagem não 
 - **Tempo e tráfego** — Consulte METAR, TAF, ventos e redes de tráfego virtual. Verifique o horário dos dados e a disponibilidade de cada fonte.
 
 As conexões com simuladores ainda precisam de validação em sessões completas de voo. O [guia de uso](Guia.md) detalha os formatos, as fontes e as limitações conhecidas.
+
+## Documentos e privacidade
+
+Consulte a edição 1.0 dos documentos do Atlas Flight para a próxima versão do aplicativo.
+
+- [Termos de Serviço](docs/legal/TERMOS.txt)
+- [Política de Privacidade](docs/legal/PRIVACIDADE.txt)
+- [Licença de usuário final (EULA)](docs/legal/EULA.txt)
+
+O instalador da versão 2.1.0 permanece inalterado. A nova edição será apresentada no primeiro acesso à versão que incluir a Central Jurídica. As licenças anteriores continuam aplicáveis às respectivas versões.
+
+Para dúvidas ou solicitações sobre seus dados, escreva a Giovanni Almeida pelo e-mail [atlasflightplan@gmail.com](mailto:atlasflightplan@gmail.com). Evite publicar informações pessoais nas issues.
 
 ## Suporte e sugestões
 

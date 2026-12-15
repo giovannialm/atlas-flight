@@ -1,0 +1,26 @@
+Política de Privacidade
+Versão 1.0 · 14 de dezembro de 2026
+
+1. Responsável e contato
+Giovanni Almeida é o responsável pelo Atlas Flight e pelo tratamento dos dados que receber diretamente no contexto do projeto. Dúvidas e pedidos sobre privacidade podem ser enviados a atlasflightplan@gmail.com. Não envie senhas, chaves de acesso ou cópias completas do seu perfil.
+
+2. Dados no computador
+O perfil do Windows pode guardar preferências, planos, rotas, aeroportos, identificadores de integração, documentos importados, cartas offline, cache, diário e amostras do simulador, como posição, rumo, altitude e velocidade. O aplicativo usa esses dados para restaurar configurações, planejar voos simulados, exibir cartas e reproduzir trajetos. O registro de aceite reúne data, versões e identificação digital dos documentos no perfil local. Ele não identifica quem usa um perfil compartilhado.
+
+3. Conexões automáticas e recursos opcionais
+Depois da confirmação inicial, o Atlas pode consultar automaticamente o GitHub para verificar versões, o GeoAISWEB e o AISWEB para dados e ciclos e os provedores do mapa para desenhar a região visível. Cada conexão pode revelar endereço IP, horário, aplicativo e conteúdo da consulta ao destinatário.
+Ao solicitar cartas, o AISWEB ou a FAA pode receber o aeroporto e o documento pedido. OpenStreetMap, NASA GIBS e provedores de terreno podem receber áreas e pontos da rota. Open-Meteo, Aviation Weather Center e RainViewer recebem consultas de previsão, aeroportos ou áreas de radar. VATSIM e IVAO fornecem dados de tráfego. Ao importar um plano do SimBrief, o Atlas envia o Pilot ID ou nome de usuário informado ao serviço e recebe os dados do voo.
+Essas organizações podem operar fora do Brasil e definir prazos e condições próprios para os dados que recebem. Consulte também AVISOS.md. Evite usar uma integração opcional se não quiser transmitir os dados da consulta. Sem internet, recursos online podem ficar indisponíveis.
+
+4. Companion
+O compartilhamento é opcional. Quando ligado, disponibiliza itinerário e telemetria por HTTP sem criptografia na rede local. Quem tiver acesso à rede e ao link poderá visualizar essas informações. Use somente redes confiáveis e desligue a função após o uso.
+
+5. Finalidades e bases legais
+Para os tratamentos sob responsabilidade do projeto, as finalidades incluem fornecer os recursos solicitados e atender pedidos de suporte (execução do contrato ou procedimentos a pedido do usuário), atender obrigações legais e exercer direitos quando necessário. Quando uma operação depender de consentimento, ele deverá ser solicitado separadamente para finalidade específica. A ciência desta política não é autorização geral para tratar dados.
+
+6. Retenção e exclusão
+Os dados locais podem permanecer até você excluí-los ou o cache ser substituído. A desinstalação pode preservar o perfil. Use as opções de exclusão disponíveis. Para remover todo o perfil, feche o Atlas, confira a pasta %APPDATA%\Atlas Flight e faça uma cópia do que desejar manter antes de excluí-la. Isso apaga configurações, registros de aceite e conteúdo offline. Arquivos exportados e cópias de segurança devem ser gerenciados separadamente.
+Mensagens de suporte são mantidas pelo tempo necessário ao atendimento e, quando aplicável, ao cumprimento de obrigações legais ou ao exercício de direitos. Apagar seu perfil não elimina mensagens enviadas nem registros mantidos por provedores externos.
+
+7. Seus direitos
+Conforme a LGPD e as condições aplicáveis, você pode solicitar confirmação, acesso, correção, portabilidade, informação sobre compartilhamento, anonimização, bloqueio ou eliminação de dados, apresentar oposição, obter informações sobre as consequências de negar consentimento e revogá-lo quando aplicável. Escreva ao contato acima indicando a solicitação. Poderá ser necessário verificar sua identidade. O responsável não tem acesso remoto automático aos arquivos do seu computador. Você também pode peticionar à ANPD e aos órgãos de defesa do consumidor.

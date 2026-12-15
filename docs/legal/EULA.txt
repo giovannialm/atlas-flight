@@ -1,0 +1,22 @@
+Contrato de licença de usuário final (EULA)
+Versão 1.0 · 14 de dezembro de 2026
+
+1. Licença do Atlas Flight
+O titular dos direitos do Atlas Flight concede ao usuário uma licença gratuita, não exclusiva, para instalar, executar e manter cópias de segurança desta versão para uso pessoal, educacional e de simulação de voo. Não utilize o programa em operações aéreas reais. A instalação não transfere a titularidade do software.
+
+2. Direitos reservados
+Para os componentes próprios desta versão, a licença não autoriza revenda, sublicenciamento, redistribuição ou uso da marca para sugerir vínculo oficial sem permissão do titular. Permanecem válidos os direitos garantidos por lei e por outras licenças concedidas separadamente. Esta licença não modifica retroativamente licenças anteriores.
+
+3. Software livre e conteúdo externo
+As licenças próprias de bibliotecas, mapas, bases, cartas e demais conteúdos de terceiros prevalecem para esses itens. Consulte AVISOS.md e os textos de licença em resources/app. Nada neste contrato restringe a modificação ou substituição de bibliotecas nos termos da LGPL, nem a engenharia reversa para depurar essas modificações. O acesso a um serviço externo não inclui uma licença de redistribuição do conteúdo dele.
+
+4. Uso e garantias
+O Atlas é uma ferramenta de simulação. Os dados podem conter erros e as integrações podem ficar indisponíveis. Nenhuma disposição exclui garantias legais, direitos do consumidor ou responsabilidades que não possam ser afastadas por contrato.
+
+5. Vigência
+A licença vale a partir do aceite. Você pode encerrar o uso desinstalando o programa e removendo suas cópias. Seus documentos pessoais permanecem seus. A desinstalação pode preservar o perfil local. Para instruções, consulte a Política de Privacidade no aplicativo ou o arquivo PRIVACIDADE.txt em resources/app.
+
+Se não concordar, cancele a instalação ou encerre o aplicativo.
+
+Contato do projeto
+Giovanni Almeida · atlasflightplan@gmail.com

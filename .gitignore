@@ -9,3 +9,7 @@
 !/docs/images/
 !/docs/images/*.png
 !/docs/images/*.svg
+!/docs/legal/
+!/docs/legal/TERMOS.txt
+!/docs/legal/PRIVACIDADE.txt
+!/docs/legal/EULA.txt
