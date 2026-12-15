@@ -1,10 +1,16 @@
-# Atlas Flight 2.2.0 · Guia do Windows x64
+# Atlas Flight 2.2.1 · Guia do Windows x64
+
+## Discord Rich Presence
+
+Em **Atlas → Sistema**, ative ou desative **Discord Rich Presence**. A opção começa desligada e fica salva no computador. Abra o Discord para Windows, configure a visibilidade da atividade no Discord e conecte o Atlas ao simulador. Confira se a rota e a aeronave selecionadas estão corretas. O Atlas não pede senha ou token.
+
+O perfil pode mostrar os aeroportos, a aeronave planejada e a altitude simulada. A estimativa de tempo considera a velocidade atual e a distância pela rota. Ela é omitida quando o sinal, a velocidade, a posição ou a continuidade do traçado não permitem estimar. Ao desativar, o Atlas solicita a remoção da atividade. A opção não controla outros jogos detectados pelo Discord.
 
 ## Novidades da versão 2.2
 
 No primeiro acesso, leia os documentos da Central Jurídica. É possível consultá-los novamente em **Dados e fontes**.
 
-Abra **Atlas 2.2 → Checklist** para escolher C172, A320 ou B737, personalizar as tarefas de simulação e acompanhar a conclusão. Em **Sistema**, confira o motor gráfico e a fase estimada, exporte o diagnóstico local, escolha tela cheia, gerencie cartas de outros ciclos e restaure preferências. A restauração recarrega o aplicativo. Salve o voo em andamento antes de continuar. Há até sete cópias locais em dias de uso distintos. Elas não substituem um backup do perfil completo.
+Abra **Atlas 2.2.1 → Checklist** para escolher C172, A320 ou B737, personalizar as tarefas de simulação e acompanhar a conclusão. Em **Sistema**, confira o motor gráfico e a fase estimada, exporte o diagnóstico local, escolha tela cheia, gerencie cartas de outros ciclos e restaure preferências. A restauração recarrega o aplicativo. Salve o voo em andamento antes de continuar. Há até sete cópias locais em dias de uso distintos. Elas não substituem um backup do perfil completo.
 
 Use **Alt + P** para conferir o perfil estimado, o fim da subida (TOC), o início da descida (TOD) e as restrições disponíveis. Consulte as categorias meteorológicas no briefing e os totais das últimas 200 sessões no diário. Nos aeroportos com muitos pontos, filtre os seletores da rota de táxi digitando o nome do portão.
 
@@ -39,7 +45,7 @@ Esta versão reúne o planejamento de voo, as cartas e o acompanhamento do simul
 
 ### Instalação
 
-Feche o Atlas, salve uma cópia dos planos importantes e execute **Atlas-Flight-Setup-2.2.0-x64.exe**. O instalador atualiza o canal estável. A edição Preview mantém seu próprio perfil e não recebe esta atualização automaticamente. O instalador não possui assinatura digital.
+Feche o Atlas, salve uma cópia dos planos importantes e execute **Atlas-Flight-Setup-2.2.1-x64.exe**. O instalador atualiza o canal estável. A edição Preview mantém seu próprio perfil e não recebe esta atualização automaticamente. O instalador não possui assinatura digital.
 
 ### Limites conhecidos
 

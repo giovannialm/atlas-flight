@@ -1,5 +1,5 @@
 Política de Privacidade
-Versão 1.1 · 14 de dezembro de 2026
+Versão 1.2 · 15 de dezembro de 2026
 
 1. Responsável e contato
 Giovanni Almeida é o responsável pelo Atlas Flight e pelo tratamento dos dados que receber diretamente no contexto do projeto. Dúvidas e pedidos sobre privacidade podem ser enviados a atlasflightplan@gmail.com. Não envie senhas, chaves de acesso ou cópias completas do seu perfil.
@@ -11,6 +11,10 @@ O perfil do Windows pode guardar preferências, planos, rotas, aeroportos, ident
 Depois da confirmação inicial, o Atlas pode consultar automaticamente o GitHub para verificar versões, o GeoAISWEB e o AISWEB para dados e ciclos e os provedores do mapa para desenhar a região visível. Cada conexão pode revelar endereço IP, horário, aplicativo e conteúdo da consulta ao destinatário.
 Ao solicitar cartas, o AISWEB ou a FAA pode receber o aeroporto e o documento pedido. OpenStreetMap, NASA GIBS e provedores de terreno podem receber áreas e pontos da rota. Open-Meteo, Aviation Weather Center e RainViewer recebem consultas de previsão, aeroportos ou áreas de radar. VATSIM e IVAO fornecem dados de tráfego. Ao importar um plano do SimBrief, o Atlas envia o Pilot ID ou nome de usuário informado ao serviço e recebe os dados do voo.
 Essas organizações podem operar fora do Brasil e definir prazos e condições próprios para os dados que recebem. Consulte também AVISOS.md. Evite usar uma integração opcional se não quiser transmitir os dados da consulta. Sem internet, recursos online podem ficar indisponíveis.
+
+3.1. Discord Rich Presence
+A opção fica desligada por padrão. Ao ativá-la, você autoriza o envio ao Discord instalado no computador dos aeroportos de origem e destino da rota selecionada, modelo de aeronave planejado, altitude simulada e, quando disponível, tempo restante estimado. A atividade pode ficar visível no seu perfil conforme suas configurações do Discord. O Atlas não envia ao Discord coordenadas, Pilot ID, identificadores de voo nem a lista de fixos por esse recurso.
+A escolha é salva neste perfil do Windows e vale para as próximas sessões. Para interromper o envio e solicitar a remoção da atividade, desative Discord Rich Presence em Atlas → Sistema. O Atlas também interrompe o compartilhamento quando deixa de receber telemetria recente ou é fechado. Dados recebidos pelo Discord estão sujeitos à política de privacidade do serviço.
 
 4. Companion
 O compartilhamento é opcional. Quando ligado, disponibiliza itinerário e telemetria por HTTP sem criptografia na rede local. Quem tiver acesso à rede e ao link poderá visualizar essas informações. Use somente redes confiáveis e desligue a função após o uso.
