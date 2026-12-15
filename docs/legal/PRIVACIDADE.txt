@@ -1,5 +1,5 @@
 Política de Privacidade
-Versão 1.0 · 14 de dezembro de 2026
+Versão 1.1 · 14 de dezembro de 2026
 
 1. Responsável e contato
 Giovanni Almeida é o responsável pelo Atlas Flight e pelo tratamento dos dados que receber diretamente no contexto do projeto. Dúvidas e pedidos sobre privacidade podem ser enviados a atlasflightplan@gmail.com. Não envie senhas, chaves de acesso ou cópias completas do seu perfil.
@@ -20,6 +20,7 @@ Para os tratamentos sob responsabilidade do projeto, as finalidades incluem forn
 
 6. Retenção e exclusão
 Os dados locais podem permanecer até você excluí-los ou o cache ser substituído. A desinstalação pode preservar o perfil. Use as opções de exclusão disponíveis. Para remover todo o perfil, feche o Atlas, confira a pasta %APPDATA%\Atlas Flight e faça uma cópia do que desejar manter antes de excluí-la. Isso apaga configurações, registros de aceite e conteúdo offline. Arquivos exportados e cópias de segurança devem ser gerenciados separadamente.
+Ao iniciar o aplicativo, o perfil pode manter cópias locais de preferências, notas, checklists e planos salvos dos últimos sete dias de uso com cópias. Um item excluído pode permanecer nessas cópias até a rotação ou remoção do perfil. O diagnóstico é salvo em arquivo somente quando você o exporta.
 Mensagens de suporte são mantidas pelo tempo necessário ao atendimento e, quando aplicável, ao cumprimento de obrigações legais ou ao exercício de direitos. Apagar seu perfil não elimina mensagens enviadas nem registros mantidos por provedores externos.
 
 7. Seus direitos

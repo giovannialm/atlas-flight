@@ -1,4 +1,14 @@
-# Atlas Flight 2.1.0 · Guia do Windows x64
+# Atlas Flight 2.2.0 · Guia do Windows x64
+
+## Novidades da versão 2.2
+
+No primeiro acesso, leia os documentos da Central Jurídica. É possível consultá-los novamente em **Dados e fontes**.
+
+Abra **Atlas 2.2 → Checklist** para escolher C172, A320 ou B737, personalizar as tarefas de simulação e acompanhar a conclusão. Em **Sistema**, confira o motor gráfico e a fase estimada, exporte o diagnóstico local, escolha tela cheia, gerencie cartas de outros ciclos e restaure preferências. A restauração recarrega o aplicativo. Salve o voo em andamento antes de continuar. Há até sete cópias locais em dias de uso distintos. Elas não substituem um backup do perfil completo.
+
+Use **Alt + P** para conferir o perfil estimado, o fim da subida (TOC), o início da descida (TOD) e as restrições disponíveis. Consulte as categorias meteorológicas no briefing e os totais das últimas 200 sessões no diário. Nos aeroportos com muitos pontos, filtre os seletores da rota de táxi digitando o nome do portão.
+
+O catálogo esquemático inclui 732 combinações de carta, pista e procedimento de 107 aeroportos. Há 585 sequências com vários fixos e 147 referências isoladas. SP091, SP111, SP033 e FSA têm posições estimadas quando ausentes na base. Os traçados têm referência 2612. O aviso de troca de ciclo diz respeito à base geográfica. Ele não valida as cartas nem atualiza automaticamente as sequências extraídas. Curvas, esperas, vetorações e arremetidas podem ser parciais. Uso exclusivo em simulação.
 
 ## Cartas por localidade
 
@@ -29,7 +39,7 @@ Esta versão reúne o planejamento de voo, as cartas e o acompanhamento do simul
 
 ### Instalação
 
-Feche o Atlas, salve uma cópia dos planos importantes e execute **Atlas-Flight-Setup-2.1.0-x64.exe**. O instalador atualiza o canal estável. A edição Preview mantém seu próprio perfil e não recebe esta atualização automaticamente. O instalador não possui assinatura digital.
+Feche o Atlas, salve uma cópia dos planos importantes e execute **Atlas-Flight-Setup-2.2.0-x64.exe**. O instalador atualiza o canal estável. A edição Preview mantém seu próprio perfil e não recebe esta atualização automaticamente. O instalador não possui assinatura digital.
 
 ### Limites conhecidos
 
@@ -91,7 +101,7 @@ Abra Solo e escolha SBGR para testar. A busca também aceita outros aeroportos. 
 - Conecte o simulador na aba Simulador e volte a Solo. Seguir centraliza na aeronave. Usar como início seleciona um nó a até 40 m. O modo de solo é estimado pela proximidade do aeroporto, altitude e velocidade. A indicação desaparece após cerca de 7 segundos sem posição. A distância restante usa a projeção mais próxima da rota e pode variar em trechos paralelos.
 - A cobertura depende dos dados disponíveis. A base local inclui geometrias de 135 aeroportos com níveis de detalhe diferentes. Fora dela o aplicativo pode consultar dados públicos pela internet. Conexões ausentes, sentido das vias, dimensões, obstáculos, restrições e autorizações não são validados. Uso exclusivo em simulação.
 
-Dados de superfície e pontos derivados de © OpenStreetMap contributors, sob ODbL 1.0. Consulte https://www.openstreetmap.org/copyright . O arquivo taxi-data.js está incluído nos fontes.
+Dados de superfície e pontos derivados de © OpenStreetMap contributors, sob ODbL 1.0. Consulte https://www.openstreetmap.org/copyright . Os dados derivados estão em resources/app/airfields.js e resources/app/taxi-data.js. Consulte também resources/app/AVISOS.md na instalação.
 
 ## Cartas inteligentes
 

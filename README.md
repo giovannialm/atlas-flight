@@ -22,7 +22,14 @@
 
 Este repositório reúne os instaladores, a documentação e os canais de suporte do Atlas Flight. O desenvolvimento das próximas versões ocorre em um repositório privado. O histórico das versões anteriores continua disponível.
 
-## Atlas Flight 2.1.0
+## Atlas Flight 2.2.0 · Precision Update
+
+- **Planejamento** — 732 combinações de procedimento e pista em 107 aeroportos, disponíveis sem a base do X-Plane. São 585 sequências com mais de um fixo e 147 referências isoladas, com ligações estimadas em pontilhado. A referência dos traçados é 2612.
+- **Durante a simulação** — marcadores de subida e descida no perfil, busca de posições de táxi, checklist personalizável para três modelos e resumo meteorológico.
+- **Depois do voo** — estatísticas do diário, diagnóstico local e cópias de preferências e planos salvos.
+- **Privacidade** — consulte os documentos em Dados e fontes → Central jurídica.
+
+Veja o [guia de uso](Guia.md) para conhecer as limitações e configurar os recursos.
 
 ## Cartas por localidade
 
@@ -61,15 +68,15 @@ Esta versão reúne o planejamento de voo, as cartas e o acompanhamento do simul
 2. Baixe o instalador com nome `Atlas-Flight-Setup-…-x64.exe`. Os arquivos *Source code* são destinados a desenvolvedores.
 3. Feche o Atlas, execute o instalador e abra **Atlas Flight** pelo menu Iniciar.
 
-O instalador inclui os componentes necessários. Você não precisa instalar Python ou Node.js para usar o aplicativo. A versão 2.1.0 não possui assinatura digital. Consulte as [notas da versão](https://github.com/giovannialm/atlas-flight/releases/tag/v2.1.0) para conferir o SHA-256 do instalador.
+O instalador inclui os componentes necessários. Você não precisa instalar Python ou Node.js para usar o aplicativo. A versão 2.2.0 não possui assinatura digital. Consulte as [notas da versão](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.0) para conferir o SHA-256 do instalador.
 
 <details>
 <summary>Como conferir o arquivo no PowerShell</summary>
 
-Abra o PowerShell na pasta em que salvou o instalador e execute o comando abaixo para a versão 2.1.0.
+Abra o PowerShell na pasta em que salvou o instalador e execute o comando abaixo para a versão 2.2.0.
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\Atlas-Flight-Setup-2.1.0-x64.exe"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\Atlas-Flight-Setup-2.2.0-x64.exe"
 ~~~
 
 Compare o valor de `Hash` com o SHA-256 publicado na mesma versão. Se houver diferença, descarte o arquivo. Essa conferência verifica a integridade do download e não substitui a assinatura digital.
@@ -143,13 +150,13 @@ As conexões com simuladores ainda precisam de validação em sessões completas
 
 ## Documentos e privacidade
 
-Consulte a edição 1.0 dos documentos do Atlas Flight para a próxima versão do aplicativo.
+Consulte os documentos do Atlas Flight 2.2.0. A Política de Privacidade 1.1 inclui as cópias locais e o diagnóstico.
 
 - [Termos de Serviço](docs/legal/TERMOS.txt)
 - [Política de Privacidade](docs/legal/PRIVACIDADE.txt)
 - [Licença de usuário final (EULA)](docs/legal/EULA.txt)
 
-O instalador da versão 2.1.0 permanece inalterado. A nova edição será apresentada no primeiro acesso à versão que incluir a Central Jurídica. As licenças anteriores continuam aplicáveis às respectivas versões.
+O aplicativo apresenta os documentos no primeiro acesso e quando o conteúdo muda. As licenças anteriores continuam aplicáveis às respectivas versões.
 
 Para dúvidas ou solicitações sobre seus dados, escreva a Giovanni Almeida pelo e-mail [atlasflightplan@gmail.com](mailto:atlasflightplan@gmail.com). Evite publicar informações pessoais nas issues.
 
