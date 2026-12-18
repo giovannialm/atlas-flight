@@ -1,4 +1,15 @@
-# Atlas Flight 2.2.4 · Guia do Windows x64
+# Atlas Flight 2.2.5 · Guia do Windows x64
+
+## Planejamento na versão 2.2.5
+
+1. Na aba **Voo**, escolha a origem e o destino. Abra o seletor de pista para consultar as dimensões e os componentes de vento quando houver METAR.
+2. Abra **Saídas**, **Chegadas** ou **Aproximações**. Expanda o procedimento para comparar as transições disponíveis. A busca aceita o nome do procedimento ou do fixo.
+3. Use **Ver no mapa** para enquadrar o grupo e **Abrir carta** para conferir o documento. A opção **Aplicar** adiciona a escolha ao plano.
+4. Experimente SBBR como destino na pista 29R. Busque VUDOT, escolha EDVIV 2B via VUDOT e depois RNP Y via EDVIV.
+
+Em planejamento VFR, consulte os corredores REA e REH e salve o briefing em PDF. Confira a edição de cada carta antes de usar o plano no simulador.
+
+**Limites da prévia** — Um traçado parcial pode terminar antes da pista. Uma referência isolada indica que o Atlas não conseguiu ligar os trechos. Curvas, posições e esperas estimadas são recursos de simulação. Não use para navegação real.
 
 ## Discord Rich Presence
 
@@ -10,7 +21,7 @@ O perfil pode mostrar os aeroportos, a aeronave planejada e a altitude simulada.
 
 No primeiro acesso, leia os documentos da Central Jurídica. É possível consultá-los novamente em **Dados e fontes**.
 
-Abra **Atlas 2.2.4 → Checklist** para escolher C172, A320 ou B737, personalizar as tarefas de simulação e acompanhar a conclusão. Em **Sistema**, confira o motor gráfico e a fase estimada, exporte o diagnóstico local, escolha tela cheia, gerencie cartas de outros ciclos e restaure preferências. A restauração recarrega o aplicativo. Salve o voo em andamento antes de continuar. Há até sete cópias locais em dias de uso distintos. Elas não substituem um backup do perfil completo.
+Abra **Atlas 2.2.5 → Checklist** para escolher C172, A320 ou B737, personalizar as tarefas de simulação e acompanhar a conclusão. Em **Sistema**, confira o motor gráfico e a fase estimada, exporte o diagnóstico local, escolha tela cheia, gerencie cartas de outros ciclos e restaure preferências. A restauração recarrega o aplicativo. Salve o voo em andamento antes de continuar. Há até sete cópias locais em dias de uso distintos. Elas não substituem um backup do perfil completo.
 
 Use **Alt + P** para conferir o perfil estimado, o fim da subida (TOC), o início da descida (TOD) e as restrições disponíveis. Consulte as categorias meteorológicas no briefing e os totais das últimas 200 sessões no diário. Nos aeroportos com muitos pontos, filtre os seletores da rota de táxi digitando o nome do portão.
 
@@ -45,7 +56,7 @@ Esta versão reúne o planejamento de voo, as cartas e o acompanhamento do simul
 
 ### Instalação
 
-Feche o Atlas, salve uma cópia dos planos importantes e execute **Atlas-Flight-Setup-2.2.4-x64.exe**. O instalador atualiza o canal estável. A edição Preview mantém seu próprio perfil e não recebe esta atualização automaticamente. O instalador não possui assinatura digital.
+Feche o Atlas, salve uma cópia dos planos importantes e execute **Atlas-Flight-Setup-2.2.5-x64.exe**. O instalador atualiza o canal estável. A edição Preview mantém seu próprio perfil e não recebe esta atualização automaticamente. O instalador não possui assinatura digital.
 
 ### Limites conhecidos
 

@@ -22,14 +22,27 @@
 
 Este repositório reúne os instaladores, a documentação e os canais de suporte do Atlas Flight. O desenvolvimento das próximas versões ocorre em um repositório privado. O histórico das versões anteriores continua disponível.
 
-## Atlas Flight 2.2.4 · Versão pública para Windows x64
+## Atlas Flight 2.2.5 · Procedimentos e transições
 
-O mapa regional carrega os dados geográficos quando você seleciona esse estilo. O WebGL evita reaplicar configurações que já estão ativas. Ao ampliar uma REA ou REH, o Atlas renderiza a área visível do PDF com um limite menor de memória e mantém a rota sobre a carta.
+**Windows x64 · Uso exclusivo em simulação**
 
-[Baixar o instalador 2.2.4](https://github.com/giovannialm/atlas-flight/releases/download/v2.2.4/Atlas-Flight-Setup-2.2.4-x64.exe) · [Guia da versão](Guia.md) · [Notas e testes de desempenho](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.4)
+O painel de pistas mostra as dimensões disponíveis e os componentes do vento quando há METAR. Em **Saídas**, **Chegadas** e **Aproximações**, expanda um procedimento e pesquise pelo fixo de transição. Use **Ver no mapa** para comparar traçados, **Abrir carta** para consultar o PDF e **Aplicar** para alterar o plano.
+
+**Exemplo em Brasília** — Selecione SBBR como destino e a pista 29R. Busque VUDOT nas chegadas, aplique EDVIV 2B via VUDOT e escolha RNP Y via EDVIV nas aproximações.
+
+A revisão também inclui o planejador de corredores VFR, a exportação do briefing em PDF e alterações nas camadas do mapa.
+
+### Cobertura da revisão
+
+- O teste da prévia e da rota aplicada cobriu 3.361 combinações. Entre elas, 1.407 opções incluem uma transição selecionável em 165 aeroportos. A contagem considera pista e procedimento.
+- Dos 576 casos reavaliados, 108 ficaram sem lacunas detectadas, 350 têm traçado parcial e 118 mostram somente referências. O teste de continuidade não comprova fidelidade integral à carta.
+- Curvas, esperas e posições estimadas servem exclusivamente para simulação. Confira a edição da carta, as restrições e a arremetida separadamente.
+
+[Baixar o instalador 2.2.5](https://github.com/giovannialm/atlas-flight/releases/download/v2.2.5/Atlas-Flight-Setup-2.2.5-x64.exe) · [Guia da versão](https://github.com/giovannialm/atlas-flight/releases/download/v2.2.5/Atlas-Flight-2.2.5-Guia.md) · [Notas da versão](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.5)
 
 ### Novidades das versões anteriores
 
+- **[2.2.4 · Desempenho](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.4)** — O mapa regional carrega dados sob demanda e as cartas REA e REH usam menos memória ao ampliar.
 - **[2.2.3 · Cartas no mapa](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.3)** — No mapa 2D, use os botões **REA** e **REH** ao lado do seletor IFR. Clique no botão ativo para ocultar a camada.
 - **[2.2.2 · Planejamento e cartas visuais](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.2)** — Em **Cartas → Visuais · Brasil**, pesquise por região ou circular. Use **×** para remover a origem ou o destino. Os seletores de procedimentos deixaram de listar opções avulsas do X-Plane.
 - **[2.2.1 · Discord Rich Presence](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.1)** — Em **Atlas → Sistema**, escolha se deseja compartilhar a atividade do voo simulado. A opção começa desligada.
@@ -69,15 +82,15 @@ Esta versão reúne o planejamento de voo, as cartas e o acompanhamento do simul
 2. Baixe o instalador com nome `Atlas-Flight-Setup-…-x64.exe`. Os arquivos *Source code* são destinados a desenvolvedores.
 3. Feche o Atlas, execute o instalador e abra **Atlas Flight** pelo menu Iniciar.
 
-O instalador inclui os componentes necessários. Você não precisa instalar Python ou Node.js para usar o aplicativo. A versão pública 2.2.4 não possui assinatura digital. Consulte as [notas da versão](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.4) para conferir o SHA-256 do instalador.
+O instalador inclui os componentes necessários. Você não precisa instalar Python ou Node.js para usar o aplicativo. A versão pública 2.2.5 não possui assinatura digital. Consulte as [notas da versão](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.5) para conferir o SHA-256 do instalador.
 
 <details>
 <summary>Como conferir o arquivo no PowerShell</summary>
 
-Abra o PowerShell na pasta em que salvou o instalador e execute o comando abaixo para a versão 2.2.4.
+Abra o PowerShell na pasta em que salvou o instalador e execute o comando abaixo para a versão 2.2.5.
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\Atlas-Flight-Setup-2.2.4-x64.exe"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\Atlas-Flight-Setup-2.2.5-x64.exe"
 ~~~
 
 Compare o valor de `Hash` com o SHA-256 publicado na mesma versão. Se houver diferença, descarte o arquivo. Essa conferência verifica a integridade do download e não substitui a assinatura digital.
