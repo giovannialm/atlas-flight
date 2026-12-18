@@ -1,4 +1,4 @@
-# Atlas Flight 2.2.1 · Guia do Windows x64
+# Atlas Flight 2.2.4 · Guia do Windows x64
 
 ## Discord Rich Presence
 
@@ -10,7 +10,7 @@ O perfil pode mostrar os aeroportos, a aeronave planejada e a altitude simulada.
 
 No primeiro acesso, leia os documentos da Central Jurídica. É possível consultá-los novamente em **Dados e fontes**.
 
-Abra **Atlas 2.2.1 → Checklist** para escolher C172, A320 ou B737, personalizar as tarefas de simulação e acompanhar a conclusão. Em **Sistema**, confira o motor gráfico e a fase estimada, exporte o diagnóstico local, escolha tela cheia, gerencie cartas de outros ciclos e restaure preferências. A restauração recarrega o aplicativo. Salve o voo em andamento antes de continuar. Há até sete cópias locais em dias de uso distintos. Elas não substituem um backup do perfil completo.
+Abra **Atlas 2.2.4 → Checklist** para escolher C172, A320 ou B737, personalizar as tarefas de simulação e acompanhar a conclusão. Em **Sistema**, confira o motor gráfico e a fase estimada, exporte o diagnóstico local, escolha tela cheia, gerencie cartas de outros ciclos e restaure preferências. A restauração recarrega o aplicativo. Salve o voo em andamento antes de continuar. Há até sete cópias locais em dias de uso distintos. Elas não substituem um backup do perfil completo.
 
 Use **Alt + P** para conferir o perfil estimado, o fim da subida (TOC), o início da descida (TOD) e as restrições disponíveis. Consulte as categorias meteorológicas no briefing e os totais das últimas 200 sessões no diário. Nos aeroportos com muitos pontos, filtre os seletores da rota de táxi digitando o nome do portão.
 
@@ -45,7 +45,7 @@ Esta versão reúne o planejamento de voo, as cartas e o acompanhamento do simul
 
 ### Instalação
 
-Feche o Atlas, salve uma cópia dos planos importantes e execute **Atlas-Flight-Setup-2.2.1-x64.exe**. O instalador atualiza o canal estável. A edição Preview mantém seu próprio perfil e não recebe esta atualização automaticamente. O instalador não possui assinatura digital.
+Feche o Atlas, salve uma cópia dos planos importantes e execute **Atlas-Flight-Setup-2.2.4-x64.exe**. O instalador atualiza o canal estável. A edição Preview mantém seu próprio perfil e não recebe esta atualização automaticamente. O instalador não possui assinatura digital.
 
 ### Limites conhecidos
 
@@ -196,3 +196,19 @@ Leaflet, Electron e node-simconnect mantêm suas licenças no pacote.
 
 GeoAISWEB — https://geoaisweb.decea.mil.br/ (ICA:vw_aerovia_alta_v2, ICA:vw_aerovia_baixa_v2, ICA:waypoint_aisweb)
 Mozilla PDF.js 6.5.438 — https://mozilla.github.io/pdf.js/ (Apache 2.0, licença incluída no aplicativo)
+
+## Cartas visuais e edição do voo
+
+Em **Cartas → Visuais · Brasil**, escolha REA ou REH. Pesquise pela região ou circular e selecione a carta para abrir o PDF no Atlas. A consulta ao AISWEB e o primeiro download requerem internet.
+
+O botão **×** remove uma ponta do plano. As escalas ficam reservadas até escolher o novo aeroporto. Remover as duas pontas limpa as escalas. As listas de procedimentos mostram as cartas disponíveis e omitem as opções avulsas XP.
+
+Os traçados são esquemáticos para simulação. Quando a cabeceira é estimada pelo eixo da pista, o painel avisa. Um fixo isolado não define a trajetória. Confira o PDF para restrições, trechos visuais e vetoração.
+
+## Camadas visuais
+
+No mapa 2D, clique em **REA** para ver as rotas especiais de aeronaves ou **REH** para as de helicópteros. Clique novamente no botão ativo para desligar a sobreposição. A engrenagem abre as opções de região e opacidade. Para destacar uma folha, selecione-a e marque **Mostrar só esta carta**.
+
+**Ver Brasil** centraliza o país. Aproxime o mapa para baixar automaticamente as folhas visíveis ou use o botão de carga nacional do tipo escolhido. A conexão com o AISWEB é necessária. As prévias ficam em memória durante a sessão. Em **Cartas**, o PDF completo inclui cabeçalho, legenda e notas que ficam fora do recorte do mapa.
+
+O painel distingue o AIRAC do calendário da edição e data de efetivação da folha. Uma edição anterior pode continuar vigente. O Atlas consulta o índice e compara o arquivo com a referência usada para o recorte. Se o PDF mudou, a sobreposição é bloqueada até a revisão. As cinco folhas suplementares de São Paulo e região são da AIC N29/26, efetivas em 26/11/2026. A consulta não valida NOTAM ou cancelamentos. Posição aproximada, especialmente em Manaus. Exclusivo para simulação.

@@ -22,24 +22,21 @@
 
 Este repositório reúne os instaladores, a documentação e os canais de suporte do Atlas Flight. O desenvolvimento das próximas versões ocorre em um repositório privado. O histórico das versões anteriores continua disponível.
 
-## Atlas Flight 2.2.1 · Discord Rich Presence e estabilidade
+## Atlas Flight 2.2.4 · Versão pública para Windows x64
 
-Em **Atlas → Sistema**, ative o Discord Rich Presence para compartilhar origem, destino, aeronave e altitude do voo simulado. O tempo restante aparece quando há dados suficientes. O recurso começa desligado e pode ser desativado a qualquer momento.
+O mapa regional carrega os dados geográficos quando você seleciona esse estilo. O WebGL evita reaplicar configurações que já estão ativas. Ao ampliar uma REA ou REH, o Atlas renderiza a área visível do PDF com um limite menor de memória e mantém a rota sobre a carta.
 
-A versão também melhora o posicionamento dos rótulos do mapa e inclui recuperação da interface após falha de renderização. Confira os [testes e limitações](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.1).
+[Baixar o instalador 2.2.4](https://github.com/giovannialm/atlas-flight/releases/download/v2.2.4/Atlas-Flight-Setup-2.2.4-x64.exe) · [Guia da versão](Guia.md) · [Notas e testes de desempenho](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.4)
 
-### Planejamento e ferramentas
+### Novidades das versões anteriores
 
-- **Planejamento** — 732 combinações de procedimento e pista em 107 aeroportos, disponíveis sem a base do X-Plane. São 585 sequências com mais de um fixo e 147 referências isoladas, com ligações estimadas em pontilhado. A referência dos traçados é 2612.
-- **Durante a simulação** — marcadores de subida e descida no perfil, busca de posições de táxi, checklist personalizável para três modelos e resumo meteorológico.
-- **Depois do voo** — estatísticas do diário, diagnóstico local e cópias de preferências e planos salvos.
-- **Privacidade** — consulte os documentos em Dados e fontes → Central jurídica.
-
-Veja o [guia de uso](Guia.md) para conhecer as limitações e configurar os recursos.
+- **[2.2.3 · Cartas no mapa](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.3)** — No mapa 2D, use os botões **REA** e **REH** ao lado do seletor IFR. Clique no botão ativo para ocultar a camada.
+- **[2.2.2 · Planejamento e cartas visuais](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.2)** — Em **Cartas → Visuais · Brasil**, pesquise por região ou circular. Use **×** para remover a origem ou o destino. Os seletores de procedimentos deixaram de listar opções avulsas do X-Plane.
+- **[2.2.1 · Discord Rich Presence](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.1)** — Em **Atlas → Sistema**, escolha se deseja compartilhar a atividade do voo simulado. A opção começa desligada.
 
 ## Cartas por localidade
 
-Na aba **Cartas**, filtre as localidades por tipo e escolha o código ICAO. O índice público do [AISWEB](https://aisweb.decea.mil.br/?i=cartas) inclui 222 localidades. Os totais se sobrepõem porque uma localidade pode oferecer várias categorias.
+Na aba **Cartas**, filtre as localidades por tipo e escolha o código ICAO. O levantamento usado no catálogo 2.2 do [AISWEB](https://aisweb.decea.mil.br/?i=cartas) inclui 222 localidades. Os totais se sobrepõem porque uma localidade pode oferecer várias categorias.
 
 | Tipo | Localidades | Cartas |
 | --- | ---: | ---: |
@@ -53,8 +50,6 @@ Na aba **Cartas**, filtre as localidades por tipo e escolha o código ICAO. O í
 O índice fica disponível localmente. A primeira abertura do PDF exige conexão com o AISWEB. A existência da carta não garante um traçado automático, uma pista georreferenciada ou um mapa de táxi. As aproximações sem pista associada podem ser consultadas como documentos. Os detalhes de solo permanecem independentes, com 135 localidades incluídas e consulta complementar ao OpenStreetMap.
 
 O indicador AIRAC Geo acompanha a base pública de fixos e aerovias. Verifique a revisão de cada carta separadamente. O aplicativo pode consultar procedimentos de uma instalação local do X-Plane. Os arquivos do simulador não acompanham o instalador. **Uso exclusivo em simulação.**
-
-Das 692 cartas IAC, 684 têm uma pista associada no seletor e oito abrem como documento. No teste sem o X-Plane, 275 apresentaram pelo menos um fixo na primeira pista compatível. Essa contagem não comprova o traçado integral.
 
 Esta versão reúne o planejamento de voo, as cartas e o acompanhamento do simulador no novo mapa do Atlas para Windows x64.
 
@@ -74,15 +69,15 @@ Esta versão reúne o planejamento de voo, as cartas e o acompanhamento do simul
 2. Baixe o instalador com nome `Atlas-Flight-Setup-…-x64.exe`. Os arquivos *Source code* são destinados a desenvolvedores.
 3. Feche o Atlas, execute o instalador e abra **Atlas Flight** pelo menu Iniciar.
 
-O instalador inclui os componentes necessários. Você não precisa instalar Python ou Node.js para usar o aplicativo. A versão 2.2.1 não possui assinatura digital. Consulte as [notas da versão](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.1) para conferir o SHA-256 do instalador.
+O instalador inclui os componentes necessários. Você não precisa instalar Python ou Node.js para usar o aplicativo. A versão pública 2.2.4 não possui assinatura digital. Consulte as [notas da versão](https://github.com/giovannialm/atlas-flight/releases/tag/v2.2.4) para conferir o SHA-256 do instalador.
 
 <details>
 <summary>Como conferir o arquivo no PowerShell</summary>
 
-Abra o PowerShell na pasta em que salvou o instalador e execute o comando abaixo para a versão 2.2.1.
+Abra o PowerShell na pasta em que salvou o instalador e execute o comando abaixo para a versão 2.2.4.
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\Atlas-Flight-Setup-2.2.1-x64.exe"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\Atlas-Flight-Setup-2.2.4-x64.exe"
 ~~~
 
 Compare o valor de `Hash` com o SHA-256 publicado na mesma versão. Se houver diferença, descarte o arquivo. Essa conferência verifica a integridade do download e não substitui a assinatura digital.
@@ -156,7 +151,7 @@ As conexões com simuladores ainda precisam de validação em sessões completas
 
 ## Documentos e privacidade
 
-Consulte os documentos do Atlas Flight 2.2.1. A Política de Privacidade 1.2 explica o compartilhamento opcional com o Discord.
+Consulte os documentos do Atlas Flight. A Política de Privacidade 1.2 explica o compartilhamento opcional com o Discord.
 
 - [Termos de Serviço](docs/legal/TERMOS.txt)
 - [Política de Privacidade](docs/legal/PRIVACIDADE.txt)
