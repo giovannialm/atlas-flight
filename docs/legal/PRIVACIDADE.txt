@@ -1,5 +1,5 @@
 Política de Privacidade
-Versão 1.2 · 15 de dezembro de 2026
+Versão 1.3 · 24 de dezembro de 2026
 
 1. Responsável e contato
 Giovanni Almeida é o responsável pelo Atlas Flight e pelo tratamento dos dados que receber diretamente no contexto do projeto. Dúvidas e pedidos sobre privacidade podem ser enviados a atlasflightplan@gmail.com. Não envie senhas, chaves de acesso ou cópias completas do seu perfil.
@@ -8,6 +8,7 @@ Giovanni Almeida é o responsável pelo Atlas Flight e pelo tratamento dos dados
 O perfil do Windows pode guardar preferências, planos, rotas, aeroportos, identificadores de integração, documentos importados, cartas offline, cache, diário e amostras do simulador, como posição, rumo, altitude e velocidade. O aplicativo usa esses dados para restaurar configurações, planejar voos simulados, exibir cartas e reproduzir trajetos. O registro de aceite reúne data, versões e identificação digital dos documentos no perfil local. Ele não identifica quem usa um perfil compartilhado.
 
 3. Conexões automáticas e recursos opcionais
+O Atlas NavData consulta arquivos públicos do OurAirports em davidmegginson.github.io quando muda o ciclo AIRAC ou por solicitação. A pesquisa regional é local. A consulta opcional à NOAA envia o código do aeródromo. A consulta opcional ao OpenAIP envia o país e usa a chave configurada no ambiente. Esses provedores recebem o endereço IP durante a conexão.
 Depois da confirmação inicial, o Atlas pode consultar automaticamente o GitHub para verificar versões, o GeoAISWEB e o AISWEB para dados e ciclos e os provedores do mapa para desenhar a região visível. Cada conexão pode revelar endereço IP, horário, aplicativo e conteúdo da consulta ao destinatário.
 Ao solicitar cartas, o AISWEB ou a FAA pode receber o aeroporto e o documento pedido. OpenStreetMap, NASA GIBS e provedores de terreno podem receber áreas e pontos da rota. Open-Meteo, Aviation Weather Center e RainViewer recebem consultas de previsão, aeroportos ou áreas de radar. VATSIM e IVAO fornecem dados de tráfego. Ao importar um plano do SimBrief, o Atlas envia o Pilot ID ou nome de usuário informado ao serviço e recebe os dados do voo.
 Essas organizações podem operar fora do Brasil e definir prazos e condições próprios para os dados que recebem. Consulte também AVISOS.md. Evite usar uma integração opcional se não quiser transmitir os dados da consulta. Sem internet, recursos online podem ficar indisponíveis.
